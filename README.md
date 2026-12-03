@@ -42,6 +42,7 @@ METADS; kullanıcıların ders ve konu bazlı çalışma planları oluşturması
 
 ### Ahmet — Görev kuyruğu
 * `GorevKuyrugu`, çalışma planlarını eklenme sırasıyla tutar. `siradaki()` ilk planı gösterir, `cikar()` ilk planı çıkarır. Kuyruk boşken ikisi de `null` döner.
+* `CalismaSirasiServisi`, ortak listedeki kullanıcı planlarını kimlikle sıraya alır. Örneğin 2 ve ardından 1 seçilirse önce plan 2 gösterilir. Plana bakmak sırayı korur, sıradan çıkarmak bir sonraki plana geçirir. Ortak listeden silinen planlar atlanır.
 * İlk hafta plan kimliğine göre doğrusal arama ayrı bir örnekte denendi. [İlk hafta kodu](https://github.com/meliketurkalp/Veri-Yapilari-Donem-Odevi/commit/c1bc1058affeb5dc34a25a45c07ea7bd8f3d4601)
 
 ### Berfin — Swing Arayüz Ön Çalışması
