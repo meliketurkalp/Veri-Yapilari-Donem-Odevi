@@ -40,9 +40,9 @@ METADS; kullanıcıların ders ve konu bazlı çalışma planları oluşturması
 * `Main.java` (1. hafta denemesi): Örnek çalışma kayıtlarının toplam süresi, yüzde ilerleme ve kalan süre hesabı ile `.metads` uzantılı örnek metin dosyası okuma/yazma akışı test edildi.
 * *Sıradaki adım:* Geçici diziyi ortak `CiftYonluBagliListe` yapısına bağlamak, `GeriAlYigini` ve servis sınıflarını tamamlamak.
 
-### Ahmet — Doğrusal Arama Denemesi
-* `AramaDenemesi.java`: Plan kimliğine göre doğrusal arama denemesi eklendi.
-* *Sıradaki adım:* `IkiliAramaAgaci`, `GorevKuyrugu` ve `CalismaSirasiServisi` sınıflarını geliştirip ortak paket yapısına dahil etmek.
+### Ahmet — Görev kuyruğu
+* `GorevKuyrugu`, çalışma planlarını eklenme sırasıyla tutar. `siradaki()` ilk planı gösterir, `cikar()` ilk planı çıkarır. Kuyruk boşken ikisi de `null` döner.
+* İlk hafta plan kimliğine göre doğrusal arama ayrı bir örnekte denendi. [İlk hafta kodu](https://github.com/meliketurkalp/Veri-Yapilari-Donem-Odevi/commit/c1bc1058affeb5dc34a25a45c07ea7bd8f3d4601)
 
 ### Berfin — Swing Arayüz Ön Çalışması
 * `GirisEkrani.java` ve `KayıtEkrani.java`: Java Swing tabanlı temel giriş ve kayıt ekranı bileşenleri oluşturuldu.
