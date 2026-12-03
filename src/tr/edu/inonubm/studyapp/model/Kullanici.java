@@ -1,4 +1,4 @@
-package model;
+package tr.edu.inonubm.studyapp.model;
 
 public class Kullanici {
     final int kullaniciId;

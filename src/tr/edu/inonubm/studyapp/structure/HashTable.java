@@ -1,3 +1,5 @@
+package tr.edu.inonubm.studyapp.structure;
+
 import java.io.*;
 public class HashTable {
     Node dizi[];
@@ -69,7 +71,7 @@ public class HashTable {
         }
         System.out.println(key +" numaralı kayıt yok") ;
     }
-    void yazdir(){
+    public void yazdir(){
         for(int i=0;i<size;i++){
             System.out.println("indis ["+i+"]:");
             Node temp= dizi[i].next;
@@ -99,7 +101,7 @@ public class HashTable {
             System.out.println("Dosyaya yazma hatası: "+e.getMessage()) ;
         }
     }
-    void dosyadanYukle(){
+    public void dosyadanYukle(){
         File dosya= new File(DOSYA_YOLU);
         if(!dosya.exists()) return;
 
