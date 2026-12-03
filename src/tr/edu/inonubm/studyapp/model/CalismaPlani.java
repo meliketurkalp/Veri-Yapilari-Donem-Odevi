@@ -100,6 +100,24 @@ public class CalismaPlani {
         return "Plan [ID=" + planId + ", Kullanıcı=" + kullaniciId + ", Ders=" + dersAdi + 
                ", Konu=" + konu + ", Hedef=" + hedefSureDakika + " dk, Tarih=" + planTarihi + "]";
     }
+	public String dosyayaFormatla() {
+        String temizAciklama = (aciklama == null || aciklama.trim().isEmpty()) ? "-" : aciklama.replace(";", ",");
+        return planId + ";" + kullaniciId + ";" + dersAdi + ";" + konu + ";" +
+               hedefSureDakika + ";" + planTarihi.toString() + ";" + temizAciklama;
+    }
+
+    public static CalismaPlani dosyadanOlustur(String satir) {
+        String[] p = satir.split(";");
+        return new CalismaPlani(
+            Integer.parseInt(p[0]),
+            Integer.parseInt(p[1]),
+            p[2],
+            p[3],
+            Integer.parseInt(p[4]),
+            LocalDate.parse(p[5]),
+            p[6].equals("-") ? "" : p[6]
+        );
+    }
 }
 
 
