@@ -1,5 +1,6 @@
 package tr.edu.inonubm.studyapp.structure;
 import java.io.*;
+import tr.edu.inonubm.studyapp.model.CalismaPlani;
 
 /**
  * Verileri çift yönlü bağlı düğümlerde tutar.
