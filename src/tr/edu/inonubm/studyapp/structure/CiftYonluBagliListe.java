@@ -13,6 +13,7 @@ public class CiftYonluBagliListe<T> {
     private Dugum<T> bas;
     private Dugum<T> son;
     private int boyut;
+    private final IkiliAramaAgaci planIndeksi = new IkiliAramaAgaci();
 
     public CiftYonluBagliListe() {
         this.bas = null;
@@ -49,6 +50,9 @@ public class CiftYonluBagliListe<T> {
         }
 
         boyut++;
+        if (veri instanceof CalismaPlani) {
+            planIndeksi.ekle((CalismaPlani) veri);
+        }
     }
  /* dolaşırken geçici kullanmamızın sebebi liste başını korumak. 
   * liste boşsa başlangıç null olur. döngü çalışmaz.
@@ -107,15 +111,7 @@ public class CiftYonluBagliListe<T> {
 
     // Plan ID'ye göre arama
     public CalismaPlani planAra(int planId) {
-        Dugum<T> gecici = bas;
-        while (gecici != null) {
-            if (gecici.getVeri() instanceof CalismaPlani) {
-                CalismaPlani plan = (CalismaPlani) gecici.getVeri();
-                if (plan.getPlanId() == planId) return plan;
-            }
-            gecici = gecici.getSonraki();
-        }
-        return null;
+        return planIndeksi.ara(planId);
     }
 
     // Plan ID'ye göre güncelleme
@@ -151,6 +147,7 @@ public class CiftYonluBagliListe<T> {
                     gecici.getSonraki().setOnceki(gecici.getOnceki());
                 }
                 boyut--;
+                planIndeksi.sil(planId);
                 dosyayaKaydet();
                 return true;
             }
