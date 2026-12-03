@@ -13,4 +13,35 @@ public class Kullanici {
     public Kullanici(int kullaniciId) {
         this.kullaniciId = kullaniciId;
     }
+    // Nesneyi "kullaniciId;kullaniciAdi;ad;soyad;bolum;sinif;sifreOzeti;rol" formatında satıra çevirir
+    public String dosyayaFormatla() {
+        return kullaniciId + ";" +
+               (kullaniciAdi == null ? "-" : kullaniciAdi) + ";" +
+               (ad == null ? "-" : ad) + ";" +
+               (soyad == null ? "-" : soyad) + ";" +
+               (bolum == null ? "-" : bolum) + ";" +
+               sinif + ";" +
+               (sifreOzeti == null ? "-" : sifreOzeti) + ";" +
+               (rol == null ? "-" : rol);
+    }
+
+    // Dosyadan okunan satırdan tekrar Kullanici nesnesi üretir
+    public static Kullanici dosyadanOlustur(String satir) {
+        String[] p = satir.split(";");
+        Kullanici k = new Kullanici(Integer.parseInt(p[0]));
+        k.kullaniciAdi = p[1].equals("-") ? null : p[1];
+        k.ad = p[2].equals("-") ? null : p[2];
+        k.soyad = p[3].equals("-") ? null : p[3];
+        k.bolum = p[4].equals("-") ? null : p[4];
+        k.sinif = Integer.parseInt(p[5]);
+        k.sifreOzeti = p[6].equals("-") ? null : p[6];
+        k.rol = p[7].equals("-") ? null : p[7];
+        return k;
+    }
+
+    @Override
+    public String toString() {
+        return "Kullanıcı [ID=" + kullaniciId + ", Kullanıcı Adı=" + kullaniciAdi +
+               ", Ad Soyad=" + ad + " " + soyad + ", Bölüm=" + bolum + ", Sınıf=" + sinif + ", Rol=" + rol + "]";
+    }
 }
