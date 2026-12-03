@@ -1,8 +1,9 @@
+import java.io.*;
 public class HashTable {
     Node dizi[];
-    int size;
-    public HashTable(int size){
-        this.size=size;
+    final int size=10;
+    private final String DOSYA_YOLU="data/hash_kayitlari.txt" ;
+    public HashTable(){
         dizi=new Node[size];
 
         for(int i=0; i<size;i++){ //for döngüsü dizinin içerisindeki ilk değerleri atamasını yapıyor
@@ -10,12 +11,15 @@ public class HashTable {
         }
     }
     int indexUret(int key){ //eleman eklerken dizinin indis numarasına göre ekliyoruz bu yüzden dizi boyutuna göre mod aldık
-        return key % size;
+        return Math.abs(key) % size;
     }
-
-    void ekle(int key,String isim){
+    void ekle(int key ,String isim){
+        bellegeEkle(key,isim);
+        dosyayaKaydet();
+        System.out.println(isim +" eklendi (indis: "+indexUret(key)+")");
+    }
+    void bellegeEkle(int key,String isim){
         int index = indexUret(key);
-
         Node eleman =new Node(key,isim);
         Node temp= dizi[index];
 
@@ -24,35 +28,90 @@ public class HashTable {
 
         temp.next=eleman;
 
-        System.out.println(eleman.isim +" eklendi");
+    }
+    Node ara(int key){ //bir kayıt kayıt bulduğumuzda içindeki tüm bilgilere ulaşmak için node kullandık
+        int index = indexUret(key);
+        Node temp=dizi[index].next;
+        while (temp !=null){
+            if (temp.key==key){
+                return temp;
+            }
+            temp=temp.next;
+        }
+        return null ;
+    }
+    void guncelle(int key,String yeniIsim){
+        Node bulunan = ara(key);
+        if(bulunan !=null){
+            bulunan.isim=yeniIsim;
+            dosyayaKaydet();
+            System.out.println(key+ " numaralı kayıt güncellendi");
+        }else{
+            System.out.println(key+ " numaralı kayıt bulunamadı") ;
+        }
     }
 
     void sil(int key){
         //düğümün hangi dizide bulunduğunu bulmalıyız
         int indis=indexUret(key);
-        Node temp=dizi[indis];//dizinin içindeki null sayısı
+        Node temp=dizi[indis].next;//dizinin içindeki null sayısı
         Node temp2=dizi[indis];//silme işlemi için gerkeli
 
-        if(temp.next==null){//dizide eleman yok demektir
-            System.out.println(key+ " numaralı kayıt yok");
-        }else if(temp.next.next==null&& temp.next.next.key==key){//dizinin bulunduğu idniste bir tane düğüm var demektir
-            //silmek istediğimiz düğümün bu düğüm olduğunu söyledik
-            temp.next=null;
-            System.out.println(key+ "silindi");
-        }else {
-            while(temp.next!=null){
-                if(temp.key==key){
-                    temp2.next=temp.next;
-                    System.out.println(key+  " silindi");
-                }
-
-                temp2=temp;
+        while (temp !=null){
+            if (temp.key==key){
+                temp2.next=temp.next;
+                dosyayaKaydet();
+                System.out.println(key+ " silindi");
+                return;
+            }
+            temp2=temp;
+            temp=temp.next;
+        }
+        System.out.println(key +" numaralı kayıt yok") ;
+    }
+    void yazdir(){
+        for(int i=0;i<size;i++){
+            System.out.println("indis ["+i+"]:");
+            Node temp= dizi[i].next;
+            while (temp!= null){
+                System.out.println("("+temp.key+"-"+temp.isim+")->");
                 temp=temp.next;
             }
-
+            System.out.println("null");
         }
+    }
+    void dosyayaKaydet(){
+        File dosya= new File(DOSYA_YOLU);//belirtilen dosya yolunu temsil eden file dosyası oluşturur
+        if(dosya.getParentFile()!=null){// dosyanın içince bulunacağı bir üst klasör tanımlı mı diye bakar
+            dosya.getParentFile().mkdirs();//eğer tanımlı değilse hata almamak için kendisi oluşturur
+        }
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(dosya,false))){
+            for(int i=0; i<size;i++){
+                Node temp=dizi[i].next;
+                writer.write(temp.key+";"+temp.isim);
 
+                writer.newLine();
+                temp=temp.next;
+            }
+        }
+        catch(IOException e){
+            System.out.println("Dosyaya yazma hatası: "+e.getMessage()) ;
+        }
+    }
+    void dosyadanYukle(){
+        File dosya= new File(DOSYA_YOLU);
+        if(!dosya.exists()) return;
 
-
+        try (BufferedReader reader = new BufferedReader(new FileReader(dosya))){
+            String satir;
+            while ((satir=reader.readLine())!=null){
+                if (!satir.trim().isEmpty()){
+                    String[]parcalar=satir.split(";");
+                    bellegeEkle(Integer.parseInt(parcalar[0]),parcalar[1]);
+                }
+            }
+        }catch(IOException e){
+            System.out.println("Dosya okuma hatası : "+e.getMessage());
+        }
     }
 }
