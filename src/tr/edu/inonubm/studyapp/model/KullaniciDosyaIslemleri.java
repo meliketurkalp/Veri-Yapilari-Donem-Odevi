@@ -1,26 +1,28 @@
-package model;
+package tr.edu.inonubm.studyapp.model;
 
 import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CalismaKaydiDosyaIslemleri {
-    private static final String DOSYA_YOLU = "data/calisma_kayitlari.txt";
+public class KullaniciDosyaIslemleri {
+    private static final String DOSYA_YOLU = "data/kullanicilar.txt";
 
-    public static void ekle(CalismaKaydi kayit) {
+    // EKLEME
+    public static void ekle(Kullanici kullanici) {
         File dosya = new File(DOSYA_YOLU);
         if (dosya.getParentFile() != null) dosya.getParentFile().mkdirs();
 
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(dosya, true))) {
-            writer.write(kayit.dosyayaFormatla());
+            writer.write(kullanici.dosyayaFormatla());
             writer.newLine();
         } catch (IOException e) {
-            System.out.println("Çalışma kaydı yazma hatası: " + e.getMessage());
+            System.out.println("Kullanıcı yazma hatası: " + e.getMessage());
         }
     }
 
-    public static List<CalismaKaydi> tumunuOku() {
-        List<CalismaKaydi> liste = new ArrayList<>();
+    // OKUMA
+    public static List<Kullanici> tumunuOku() {
+        List<Kullanici> liste = new ArrayList<>();
         File dosya = new File(DOSYA_YOLU);
         if (!dosya.exists()) return liste;
 
@@ -28,34 +30,37 @@ public class CalismaKaydiDosyaIslemleri {
             String satir;
             while ((satir = reader.readLine()) != null) {
                 if (!satir.trim().isEmpty()) {
-                    liste.add(CalismaKaydi.dosyadanOlustur(satir));
+                    liste.add(Kullanici.dosyadanOlustur(satir));
                 }
             }
         } catch (IOException e) {
-            System.out.println("Çalışma kaydı okuma hatası: " + e.getMessage());
+            System.out.println("Kullanıcı okuma hatası: " + e.getMessage());
         }
         return liste;
     }
 
+    // EKRANA YAZDIRMA
     public static void yazdir() {
-        for (CalismaKaydi k : tumunuOku()) {
+        for (Kullanici k : tumunuOku()) {
             System.out.println(k);
         }
     }
 
-    public static CalismaKaydi ara(int kayitId) {
-        for (CalismaKaydi k : tumunuOku()) {
-            if (k.kayitId == kayitId) return k;
+    // ARAMA (kullaniciId'ye göre)
+    public static Kullanici ara(int kullaniciId) {
+        for (Kullanici k : tumunuOku()) {
+            if (k.kullaniciId == kullaniciId) return k;
         }
         return null;
     }
 
-    public static boolean guncelle(CalismaKaydi guncelKayit) {
-        List<CalismaKaydi> liste = tumunuOku();
+    // GÜNCELLEME
+    public static boolean guncelle(Kullanici guncelKullanici) {
+        List<Kullanici> liste = tumunuOku();
         boolean bulundu = false;
         for (int i = 0; i < liste.size(); i++) {
-            if (liste.get(i).kayitId == guncelKayit.kayitId) {
-                liste.set(i, guncelKayit);
+            if (liste.get(i).kullaniciId == guncelKullanici.kullaniciId) {
+                liste.set(i, guncelKullanici);
                 bulundu = true;
                 break;
             }
@@ -64,16 +69,17 @@ public class CalismaKaydiDosyaIslemleri {
         return bulundu;
     }
 
-    public static boolean sil(int kayitId) {
-        List<CalismaKaydi> liste = tumunuOku();
-        boolean silindi = liste.removeIf(k -> k.kayitId == kayitId);
+    // SİLME
+    public static boolean sil(int kullaniciId) {
+        List<Kullanici> liste = tumunuOku();
+        boolean silindi = liste.removeIf(k -> k.kullaniciId == kullaniciId);
         if (silindi) dosyayiYenidenYaz(liste);
         return silindi;
     }
 
-    private static void dosyayiYenidenYaz(List<CalismaKaydi> liste) {
+    private static void dosyayiYenidenYaz(List<Kullanici> liste) {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(DOSYA_YOLU, false))) {
-            for (CalismaKaydi k : liste) {
+            for (Kullanici k : liste) {
                 writer.write(k.dosyayaFormatla());
                 writer.newLine();
             }

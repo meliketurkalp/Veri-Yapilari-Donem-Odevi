@@ -1,3 +1,5 @@
+package tr.edu.inonubm.studyapp.structure;
+
 public class Node {
     int key;
     String isim;

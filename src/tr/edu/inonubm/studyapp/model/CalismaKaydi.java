@@ -1,4 +1,4 @@
-package model;
+package tr.edu.inonubm.studyapp.model;
 
 import java.time.LocalDate;
 

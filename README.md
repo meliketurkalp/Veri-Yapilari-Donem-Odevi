@@ -51,13 +51,13 @@ METADS; kullanıcıların ders ve konu bazlı çalışma planları oluşturması
 * *Sıradaki adım:* Panelleri ortak paket yapısına taşıyıp servis katmanına bağlamak; arama/sıralama motorunu eklemek.
 
 ### Merve — Karma Tablo (Hash Table) Denemesi
-* `HashTable.java`, `Node.java` ve test `Main.java`: Temel karma tablo yapısı ve düğüm denemesi eklendi.
-* *Sıradaki adım:* Karma tabloyu `tr.edu.inonubm.studyapp.structure` paketine uyarlamak ve `DosyaYonetimi` sınıfını tamamlamak.
+* `HashTable.java`, `Node.java` ve `KarmaTabloDenemesi.java`: Temel karma tablo yapısı ve düğüm denemesi eklendi.
+* *Sıradaki adım:* `DosyaYonetimi` sınıfını tamamlamak.
 
 ## Çalıştırma Adımları
 1. Depoyu bilgisayarınıza klonlayın ve projeyi Eclipse IDE üzerinden içe aktarın (**File > Import > Existing Projects into Workspace**).
 2. Projenin JDK sürümünü (Java 17/21) kontrol edin.
-3. Mevcut aşamadaki testleri çalıştırmak için `src/tr/edu/inonubm/studyapp/METADS_Plan.java` (veya ilgili deneme `Main` sınıflarına) sağ tıklayıp **Run As > Java Application** seçeneğini kullanın.
+3. Mevcut aşamadaki testleri çalıştırmak için `src/tr/edu/inonubm/studyapp/METADS_Plan.java` (veya `deneme.AramaDenemesi`, `deneme.KarmaTabloDenemesi` ve `model.Main` örneklerine) sağ tıklayıp **Run As > Java Application** seçeneğini kullanın.
 
 ## Yararlanılan Kaynaklar
 * Veri Yapıları ders notları, laboratuvar föyleri ve *C & Java ile Veri Yapılarına Giriş* (Olcay Taner Yıldız).
