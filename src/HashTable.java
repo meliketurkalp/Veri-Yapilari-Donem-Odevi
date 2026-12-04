@@ -87,11 +87,12 @@ public class HashTable {
         }
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(dosya,false))){
             for(int i=0; i<size;i++){
-                Node temp=dizi[i].next;
-                writer.write(temp.key+";"+temp.isim);
-
-                writer.newLine();
-                temp=temp.next;
+                Node dugum = dizi[i].next;
+                while (dugum != null) {
+                    writer.write(dugum.key + ";" + dugum.isim);
+                    writer.newLine();
+                    dugum = dugum.next;
+                }
             }
         }
         catch(IOException e){
