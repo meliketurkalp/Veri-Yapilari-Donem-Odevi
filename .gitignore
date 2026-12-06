@@ -25,5 +25,6 @@ replay_pid*
 
 # Yerel derleme ve örnek çalışma verileri
 bin/
+out/
 data/
 .vscode/

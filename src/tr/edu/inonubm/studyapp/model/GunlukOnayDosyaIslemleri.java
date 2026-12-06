@@ -1,4 +1,4 @@
-package model;
+package tr.edu.inonubm.studyapp.model;
 
 import java.io.*;
 import java.time.LocalDateTime;
@@ -91,5 +91,4 @@ public class GunlukOnayDosyaIslemleri {
             System.out.println("Dosya güncelleme hatası: " + e.getMessage());
         }
     }
-}
 }
