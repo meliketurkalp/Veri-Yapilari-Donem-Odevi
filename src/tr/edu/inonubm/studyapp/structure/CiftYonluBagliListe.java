@@ -1,5 +1,9 @@
 package tr.edu.inonubm.studyapp.structure;
+
 import java.io.*;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import tr.edu.inonubm.studyapp.model.CalismaPlani;
 
 /**
@@ -14,6 +18,7 @@ public class CiftYonluBagliListe<T> {
     private Dugum<T> son;
     private int boyut;
     private final IkiliAramaAgaci planIndeksi = new IkiliAramaAgaci();
+    private static final String DOSYA_YOLU = "data/calisma_planlari.txt";
 
     public CiftYonluBagliListe() {
         this.bas = null;
@@ -30,6 +35,9 @@ public class CiftYonluBagliListe<T> {
     	/*
     	 * CalismaPlani verilerini alan metot.
     	 */
+    	if (veri == null) {
+            return;
+        }
     	
         Dugum<T> yeniDugum = new Dugum<>(veri);
         
@@ -38,8 +46,6 @@ public class CiftYonluBagliListe<T> {
          * liste boş değilse son düğümün sonraki bağını yeni düğüme bağlayacağız.
          * yeni düğümün önceki bağını mevcut son düğüme bağlayacağız.
          */
-
-
         if (bas == null) {
             bas = yeniDugum;
             son = yeniDugum;
@@ -54,11 +60,48 @@ public class CiftYonluBagliListe<T> {
             planIndeksi.ekle((CalismaPlani) veri);
         }
     }
+    
  /* dolaşırken geçici kullanmamızın sebebi liste başını korumak. 
   * liste boşsa başlangıç null olur. döngü çalışmaz.
   * Başlangıçta hem bas hem gecici birinci düğümü gösterir.
   * gecici değişkenini bir sonraki düğüme geçirir.
   */
+    public boolean sil(T hedefVeri) {
+        if (hedefVeri == null || bas == null) {
+            return false;
+        }
+
+        Dugum<T> gecici = bas;
+        while (gecici != null) {
+            if (hedefVeri.equals(gecici.getVeri())) {
+                dugumuCikar(gecici);
+                if (hedefVeri instanceof CalismaPlani) {
+                    planIndeksi.sil(((CalismaPlani) hedefVeri).getPlanId());
+                }
+                return true;
+            }
+            gecici = gecici.getSonraki();
+        }
+        return false;
+    }
+    
+    private void dugumuCikar(Dugum<T> silinecek) {
+        if (silinecek == bas && silinecek == son) {
+            bas = null;
+            son = null;
+        } else if (silinecek == bas) {
+            bas = bas.getSonraki();
+            bas.setOnceki(null);
+        } else if (silinecek == son) {
+            son = son.getOnceki();
+            son.setSonraki(null);
+        } else {
+            silinecek.getOnceki().setSonraki(silinecek.getSonraki());
+            silinecek.getSonraki().setOnceki(silinecek.getOnceki());
+        }
+        boyut--;
+    }
+    
     public void dolas() {
 
         Dugum<T> gecici = bas;
@@ -69,7 +112,41 @@ public class CiftYonluBagliListe<T> {
         }
     }
     
-    private static final String DOSYA_YOLU = "data/calisma_planlari.txt";
+    public void geriyeDolas() {
+        Dugum<T> gecici = son;
+        while (gecici != null) {
+            System.out.println(gecici.getVeri());
+            gecici = gecici.getOnceki();
+        }
+    }
+    
+ // Listedeki tüm elemanları List olarak döndürür (arayüz ekranları için)
+    public java.util.List<T> listele() {
+        java.util.List<T> sonuc = new java.util.ArrayList<>();
+        Dugum<T> gecici = bas;
+        while (gecici != null) {
+            sonuc.add(gecici.getVeri());
+            gecici = gecici.getSonraki();
+        }
+        return sonuc;
+    }
+    public Dugum<T> getBas() {
+        return bas;
+    }
+
+    public Dugum<T> getSon() {
+        return son;
+    }
+
+    public int getBoyut() {
+        return boyut;
+    }
+
+    public boolean bosMu() {
+        return boyut == 0;
+    }
+    
+    //private static final String DOSYA_YOLU = "data/calisma_planlari.txt";
 
     // Bağlı listedeki tüm planları dosyaya yazar
     public void dosyayaKaydet() {
