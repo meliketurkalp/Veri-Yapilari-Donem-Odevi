@@ -10,9 +10,26 @@ public class CalismaKaydi {
     String aciklama;
 
     public CalismaKaydi(int kayitId, int planId) {
+        if (kayitId <= 0 || planId <= 0) throw new IllegalArgumentException("Kimlikler pozitif olmalı.");
         this.kayitId = kayitId;
         this.planId = planId;
     }
+
+    public int getKayitId() { return kayitId; }
+    public int getPlanId() { return planId; }
+    public LocalDate getCalisilanTarih() { return calisilanTarih; }
+    public int getGerceklesenSureDakika() { return gerceklesenSureDakika; }
+    public String getAciklama() { return aciklama; }
+
+    public void setCalisilanTarih(LocalDate tarih) {
+        if (tarih == null) throw new IllegalArgumentException("Çalışma tarihi gerekli.");
+        calisilanTarih = tarih;
+    }
+    public void setGerceklesenSureDakika(int dakika) {
+        if (dakika <= 0) throw new IllegalArgumentException("Süre pozitif olmalı.");
+        gerceklesenSureDakika = dakika;
+    }
+    public void setAciklama(String metin) { aciklama = metin; }
     public String dosyayaFormatla() {
         String temizAciklama = (aciklama == null || aciklama.trim().isEmpty()) ? "-" : aciklama.replace(";", ",");
         String tarihStr = (calisilanTarih == null) ? "-" : calisilanTarih.toString();

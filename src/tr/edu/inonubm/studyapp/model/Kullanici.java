@@ -11,8 +11,26 @@ public class Kullanici {
     String rol;
 
     public Kullanici(int kullaniciId) {
+        if (kullaniciId <= 0) throw new IllegalArgumentException("Kullanıcı ID pozitif olmalı.");
         this.kullaniciId = kullaniciId;
     }
+
+    public int getKullaniciId() { return kullaniciId; }
+    public String getKullaniciAdi() { return kullaniciAdi; }
+    public String getAd() { return ad; }
+    public String getSoyad() { return soyad; }
+    public String getBolum() { return bolum; }
+    public int getSinif() { return sinif; }
+    public String getSifreOzeti() { return sifreOzeti; }
+    public String getRol() { return rol; }
+
+    public void setKullaniciAdi(String deger) { kullaniciAdi = deger; }
+    public void setAd(String deger) { ad = deger; }
+    public void setSoyad(String deger) { soyad = deger; }
+    public void setBolum(String deger) { bolum = deger; }
+    public void setSinif(int deger) { sinif = deger; }
+    public void setSifreOzeti(String deger) { sifreOzeti = deger; }
+    public void setRol(String deger) { rol = deger; }
     // Nesneyi "kullaniciId;kullaniciAdi;ad;soyad;bolum;sinif;sifreOzeti;rol" formatında satıra çevirir
     public String dosyayaFormatla() {
         return kullaniciId + ";" +
