@@ -38,7 +38,10 @@ METADS; kullanıcıların ders ve konu bazlı çalışma planları oluşturması
 ### Diyar — Kullanıcı, Kayıt, Onay Modelleri ve İlerleme Hesabı
 * `Kullanici.java`, `CalismaKaydi.java`, `GunlukOnay.java`: Temel alanlar `int` kimlik ve `LocalDate` standartlarıyla oluşturuldu.
 * `Main.java` (1. hafta denemesi): Örnek çalışma kayıtlarının toplam süresi, yüzde ilerleme ve kalan süre hesabı ile `.metads` uzantılı örnek metin dosyası okuma/yazma akışı test edildi.
-* *Sıradaki adım:* Geçici diziyi ortak `CiftYonluBagliListe` yapısına bağlamak, `GeriAlYigini` ve servis sınıflarını tamamlamak.
+* `HesaplamaMotoru`: Melike'nin ortak `CiftYonluBagliListe` yapısındaki gerçek plan ve çalışma kayıtlarından toplam dakika, kalan dakika, yüzde ilerleme ve günlük/haftalık toplam hesaplar. Berfin ekranda `ilerlemeYuzdesi(planId)` ve `kalanSureDakika(planId)` sonuçlarını gösterebilir.
+* `KullaniciServisi`, `KayitServisi`, `GunlukTakipServisi`: Kullanıcı kaydı/girişi, çalışma kaydı ekleme/düzeltme/silme ve günlük onay işlemlerini ekranlardan ayrı yürütür. Kayıt değişince ilgili günün onayı kaldırılır.
+* `SilmeIslemi` ve `GeriAlYigini`: `KayitServisi.planSilVeKayitlariKaldir(...)` planı Melike'nin `PlanServisi` üzerinden siler, bağlı çalışma kayıtlarını kaldırır ve son silineni geri alma yığınına koyar. `sonPlanSilmeyiGeriAl(...)` planla kayıtları birlikte geri getirir. Bu akış ortak plan listesiyle denendi.
+* *Bağlantı bekleyen işler:* Berfin'in ayrı `arayuz` dalındaki ekranlarının bu servisleri çağırması; Merve'nin ortak `DosyaYonetimi` sınıfının servislerdeki `kaydet` geri çağrısına bağlanması; Melike'nin plan silme/geri alma akışını kendi `PlanServisi` açısından incelemesi. Bu bağlantılar henüz yapılmadığı için tam uygulama olarak sunulmamalıdır.
 
 ### Ahmet — Görev kuyruğu ve plan kimliğiyle arama
 * `GorevKuyrugu`, çalışma planlarını eklenme sırasıyla tutar. `siradaki()` ilk planı gösterir, `cikar()` ilk planı çıkarır. Kuyruk boşken ikisi de `null` döner.
