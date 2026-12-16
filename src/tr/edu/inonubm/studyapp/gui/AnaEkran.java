@@ -29,11 +29,10 @@ import javax.swing.table.DefaultTableModel;
 import tr.edu.inonubm.studyapp.model.CalismaPlani;
 import tr.edu.inonubm.studyapp.model.Kullanici;
 import tr.edu.inonubm.studyapp.service.AramaSiralamaMotoru;
-import tr.edu.inonubm.studyapp.service.CalismaPlanlamaMotoru;
+import tr.edu.inonubm.studyapp.service.CalismaSirasiServisi;
 import tr.edu.inonubm.studyapp.service.PlanServisi;
 import tr.edu.inonubm.studyapp.service.UygulamaServisleri;
 import tr.edu.inonubm.studyapp.structure.CiftYonluBagliListe;
-import tr.edu.inonubm.studyapp.structure.GorevKuyrugu;
 
 /** Giriş sonrası açılan ana ekran: çalışma planlarını listeler, ekler, günceller, siler, arar, sıralar. */
 @SuppressWarnings("serial")
@@ -363,10 +362,12 @@ public class AnaEkran extends JFrame {
 
     /** Görünen planlardan çalışma sırası önerir ve sıradaki görevi gösterir. */
     private void siradakiGorev() {
-        GorevKuyrugu kuyruk = CalismaPlanlamaMotoru.siraOner(gorunenPlanlar());
-        CalismaPlani p = kuyruk.siradaki();
+        GorevDurumDeposu durumlar = new GorevDurumDeposu();
+        CalismaSirasiServisi sira = new CalismaSirasiServisi(kullaniciId, planlar,
+                id -> "BEKLIYOR".equals(durumlar.al(id)) && servisler.hesaplama().kalanSureDakika(id) > 0);
+        CalismaPlani p = sira.siradakiOneri(gorunenPlanlar());
         if (p == null) {
-            JOptionPane.showMessageDialog(this, "Henüz bir plan yok.");
+            JOptionPane.showMessageDialog(this, "Bu listede çalışılacak görev kalmadı.");
             return;
         }
         JOptionPane.showMessageDialog(this,
