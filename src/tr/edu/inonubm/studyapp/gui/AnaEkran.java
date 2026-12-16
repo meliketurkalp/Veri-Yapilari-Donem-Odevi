@@ -333,7 +333,9 @@ public class AnaEkran extends JFrame {
             LocalDate tarih = LocalDate.parse(txtTarih.getText().trim());
             alanlariKontrolEt(ders, konu, sure, aciklama);
 
-            if (planServisi.planGuncelle(id, ders, konu, sure, tarih, aciklama)) {
+            CalismaPlani seciliPlan = planlar.planAra(id);
+            if (seciliPlan != null && servisler.kayitServisi().planGuncelleVeKaydiUyarla(
+                    seciliPlan.getKullaniciId(), id, ders, konu, sure, tarih, aciklama, planServisi)) {
                 tabloyuYenile();
                 JOptionPane.showMessageDialog(this, "Plan güncellendi.");
             }
