@@ -18,7 +18,11 @@ public class HesaplamaMotoru {
     }
 
     public int toplamSureDakika(int planId) {
-        int toplam = 0;
+        return intSinirinda(toplamSureDakikaUzun(planId));
+    }
+
+    private long toplamSureDakikaUzun(int planId) {
+        long toplam = 0;
         for (CalismaKaydi kayit : kayitlar.listele()) {
             if (kayit.getPlanId() == planId) {
                 toplam += kayit.getGerceklesenSureDakika();
@@ -30,17 +34,21 @@ public class HesaplamaMotoru {
     public int kalanSureDakika(int planId) {
         CalismaPlani plan = planlar.planAra(planId);
         if (plan == null) throw new IllegalArgumentException("Plan bulunamadı.");
-        return Math.max(0, plan.getHedefSureDakika() - toplamSureDakika(planId));
+        return (int) Math.max(0L, (long) plan.getHedefSureDakika() - toplamSureDakikaUzun(planId));
     }
 
     public double ilerlemeYuzdesi(int planId) {
         CalismaPlani plan = planlar.planAra(planId);
         if (plan == null) throw new IllegalArgumentException("Plan bulunamadı.");
-        return toplamSureDakika(planId) * 100.0 / plan.getHedefSureDakika();
+        return toplamSureDakikaUzun(planId) * 100.0 / plan.getHedefSureDakika();
     }
 
     public int gunlukToplamDakika(int kullaniciId, LocalDate tarih) {
-        int toplam = 0;
+        return intSinirinda(gunlukToplamDakikaUzun(kullaniciId, tarih));
+    }
+
+    public long gunlukToplamDakikaUzun(int kullaniciId, LocalDate tarih) {
+        long toplam = 0;
         for (CalismaKaydi kayit : kayitlar.listele()) {
             CalismaPlani plan = planlar.planAra(kayit.getPlanId());
             if (plan != null && plan.getKullaniciId() == kullaniciId
@@ -52,16 +60,24 @@ public class HesaplamaMotoru {
     }
 
     public int haftalikToplamDakika(int kullaniciId, LocalDate haftaninIlkGunu) {
-        int toplam = 0;
+        return intSinirinda(haftalikToplamDakikaUzun(kullaniciId, haftaninIlkGunu));
+    }
+
+    public long haftalikToplamDakikaUzun(int kullaniciId, LocalDate haftaninIlkGunu) {
+        long toplam = 0;
         for (int gun = 0; gun < 7; gun++) {
-            toplam += gunlukToplamDakika(kullaniciId, haftaninIlkGunu.plusDays(gun));
+            toplam += gunlukToplamDakikaUzun(kullaniciId, haftaninIlkGunu.plusDays(gun));
         }
         return toplam;
     }
 
     public int tarihAraligiToplamDakika(int kullaniciId, LocalDate baslangic, LocalDate bitis) {
+        return intSinirinda(tarihAraligiToplamDakikaUzun(kullaniciId, baslangic, bitis));
+    }
+
+    public long tarihAraligiToplamDakikaUzun(int kullaniciId, LocalDate baslangic, LocalDate bitis) {
         if (baslangic.isAfter(bitis)) throw new IllegalArgumentException("Tarih aralığı ters olamaz.");
-        int toplam = 0;
+        long toplam = 0;
         for (CalismaKaydi kayit : kayitlar.listele()) {
             CalismaPlani plan = planlar.planAra(kayit.getPlanId());
             LocalDate tarih = kayit.getCalisilanTarih();
@@ -71,6 +87,10 @@ public class HesaplamaMotoru {
             }
         }
         return toplam;
+    }
+
+    private int intSinirinda(long dakika) {
+        return (int) Math.min(dakika, Integer.MAX_VALUE);
     }
 
     /** Yönetici ekranındaki "çalışan kişi / toplam kişi" sayıları. */

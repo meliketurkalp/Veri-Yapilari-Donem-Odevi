@@ -2,7 +2,9 @@ package tr.edu.inonubm.studyapp.service;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.IntSupplier;
 import tr.edu.inonubm.studyapp.model.CalismaKaydi;
 import tr.edu.inonubm.studyapp.model.CalismaPlani;
@@ -17,7 +19,7 @@ public class KayitServisi {
     private final GunlukTakipServisi gunlukTakip;
     private final IntSupplier yeniKayitId;
     private final Runnable kaydet;
-    private final GeriAlYigini geriAlYigini = new GeriAlYigini();
+    private final Map<Integer, GeriAlYigini> geriAlYiginlari = new HashMap<>();
 
     public KayitServisi(CiftYonluBagliListe<CalismaKaydi> kayitlar,
                         CiftYonluBagliListe<CalismaPlani> planlar,
@@ -79,6 +81,30 @@ public class KayitServisi {
         return sonuc;
     }
 
+    /** Plan değişince tamamlandı işaretinin oluşturduğu kaydı da aynı hedefe ve tarihe taşır. */
+    public boolean planGuncelleVeKaydiUyarla(int kullaniciId, int planId, String ders,
+                                            String konu, int sure, LocalDate tarih,
+                                            String aciklama, PlanServisi planServisi) {
+        ayniPlanListesiMi(planServisi);
+        CalismaPlani plan = planlar.planAra(planId);
+        if (plan == null || plan.getKullaniciId() != kullaniciId) return false;
+        if (!planServisi.planGuncelle(planId, ders, konu, sure, tarih, aciklama)) return false;
+        boolean kayitDegisti = false;
+        for (CalismaKaydi kayit : kayitlar.listele()) {
+            if (kayit.getPlanId() != planId || !"Görev tamamlandı".equals(kayit.getAciklama())) continue;
+            LocalDate eskiTarih = kayit.getCalisilanTarih();
+            if (!eskiTarih.equals(tarih) || kayit.getGerceklesenSureDakika() != sure) {
+                kayit.setCalisilanTarih(tarih);
+                kayit.setGerceklesenSureDakika(sure);
+                gunlukTakip.onayiGecersizKil(kullaniciId, eskiTarih);
+                gunlukTakip.onayiGecersizKil(kullaniciId, tarih);
+                kayitDegisti = true;
+            }
+        }
+        if (kayitDegisti) kaydet.run();
+        return true;
+    }
+
     /** Melike'nin plan silme işlemiyle bağlı kayıtları birlikte kaldırır. */
     public boolean planSilVeKayitlariKaldir(int kullaniciId, int planId,
                                            PlanServisi planServisi) {
@@ -91,7 +117,8 @@ public class KayitServisi {
             kayitlar.sil(kayit);
             gunlukTakip.onayiGecersizKil(kullaniciId, kayit.getCalisilanTarih());
         }
-        geriAlYigini.it(new SilmeIslemi(plan, silinecekKayitlar));
+        geriAlYiginlari.computeIfAbsent(kullaniciId, id -> new GeriAlYigini())
+                .it(new SilmeIslemi(plan, silinecekKayitlar));
         kaydet.run();
         return true;
     }
@@ -99,6 +126,8 @@ public class KayitServisi {
     /** Son silinen planı ve o plana bağlı çalışmaları geri getirir. */
     public boolean sonPlanSilmeyiGeriAl(int kullaniciId, PlanServisi planServisi) {
         ayniPlanListesiMi(planServisi);
+        GeriAlYigini geriAlYigini = geriAlYiginlari.get(kullaniciId);
+        if (geriAlYigini == null) return false;
         SilmeIslemi islem = geriAlYigini.cek();
         if (islem == null) return false;
         if (islem.getPlan().getKullaniciId() != kullaniciId
@@ -111,6 +140,7 @@ public class KayitServisi {
         // geri alma da aynı dosyayı yeniden yazmalı.
         planServisi.getAnaPlanListesi().dosyayaKaydet();
         kaydet.run();
+        if (geriAlYigini.bosMu()) geriAlYiginlari.remove(kullaniciId);
         return true;
     }
 
