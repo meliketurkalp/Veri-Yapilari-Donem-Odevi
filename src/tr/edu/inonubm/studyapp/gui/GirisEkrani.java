@@ -57,12 +57,24 @@ public class GirisEkrani {
 
             // Şifreyi göster
             JCheckBox chk = new JCheckBox("Şifreyi göster");
-            chk.setBounds(60, 302, 200, 22);
+            chk.setBounds(60, 302, 180, 22);
             chk.setFont(NORMAL);
             chk.setBackground(ARKAPLAN);
             chk.setFocusPainted(false);
             chk.addActionListener(e -> text2.setEchoChar(chk.isSelected() ? (char) 0 : '\u2022'));
             jf.getContentPane().add(chk);
+
+            // Şifremi unuttum
+            JButton btnUnuttum = new JButton("Şifremi unuttum");
+            btnUnuttum.setBounds(250, 300, 140, 26);
+            btnUnuttum.setFont(NORMAL);
+            btnUnuttum.setForeground(MAVI);
+            btnUnuttum.setContentAreaFilled(false);
+            btnUnuttum.setBorderPainted(false);
+            btnUnuttum.setFocusPainted(false);
+            btnUnuttum.setCursor(new Cursor(Cursor.HAND_CURSOR));
+            btnUnuttum.addActionListener(e -> new SifreSifirlaEkrani(jf).setVisible(true));
+            jf.getContentPane().add(btnUnuttum);
 
             // Giriş butonu
             JButton btnGiris = new JButton("GİRİŞ YAP");
@@ -124,6 +136,8 @@ public class GirisEkrani {
         KullaniciServisi servis = UygulamaServisleri.getir().kullaniciServisi();
         Kullanici k = servis.girisYap(kAdi, sifre);
         if (k == null) return null;
+        // Kullanıcı adı büyük/küçük harfe duyarlıdır: "Ali" ile "ali" aynı hesap sayılmaz
+        if (!kAdi.equals(k.getKullaniciAdi())) return null;
         return servis.yoneticiMi(k) ? "Yönetici" : "Öğrenci";
     }
 

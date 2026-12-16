@@ -21,16 +21,27 @@ public class KullaniciDosyaIslemleri {
     }
 
     // OKUMA
-    public static List<Kullanici> tumunuOku() {
+       public static List<Kullanici> tumunuOku() {
         List<Kullanici> liste = new ArrayList<>();
         File dosya = new File(DOSYA_YOLU);
-        if (!dosya.exists()) return liste;
+        if (!dosya.exists()) {
+            try {
+                if (dosya.getParentFile() != null) dosya.getParentFile().mkdirs();
+                dosya.createNewFile();
+            } catch (IOException e) {
+                System.out.println("Dosya oluşturulamadı: " + e.getMessage());
+            }
+            return liste;
+        }
 
         try (BufferedReader reader = new BufferedReader(new FileReader(dosya))) {
             String satir;
             while ((satir = reader.readLine()) != null) {
-                if (!satir.trim().isEmpty()) {
+                if (satir.trim().isEmpty()) continue;
+                try {
                     liste.add(Kullanici.dosyadanOlustur(satir));
+                } catch (Exception e) {
+                    System.out.println("Bozuk kullanıcı satırı atlandı: " + satir);
                 }
             }
         } catch (IOException e) {
@@ -38,6 +49,7 @@ public class KullaniciDosyaIslemleri {
         }
         return liste;
     }
+
 
     // EKRANA YAZDIRMA
     public static void yazdir() {

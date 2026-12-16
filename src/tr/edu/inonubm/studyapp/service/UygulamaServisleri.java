@@ -1,6 +1,9 @@
 package tr.edu.inonubm.studyapp.service;
 
 import java.io.IOException;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Locale;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,6 +19,7 @@ import tr.edu.inonubm.studyapp.model.CalismaPlani;
 import tr.edu.inonubm.studyapp.model.GunlukOnay;
 import tr.edu.inonubm.studyapp.model.Kullanici;
 import tr.edu.inonubm.studyapp.structure.CiftYonluBagliListe;
+import tr.edu.inonubm.studyapp.structure.KimlikIsimTablosu;
 
 /**
  * Ekranların ortak kullandığı servisleri ve ortak veri yapılarını tek yerde toplar.
@@ -77,6 +81,52 @@ public final class UygulamaServisleri {
     public KayitServisi kayitServisi() { return kayitServisi; }
     public CiftYonluBagliListe<CalismaPlani> planlar() { return planlar; }
     public CiftYonluBagliListe<Kullanici> kullanicilar() { return kullanicilar; }
+
+    /**
+     * Şifremi unuttum: kullanıcı adı, ad ve soyad kayıtla eşleşirse yeni şifre kaydedilir.
+     * Hangi bilginin yanlış olduğu özellikle söylenmez.
+     */
+    public void sifreSifirla(String kullaniciAdi, String ad, String soyad, String yeniSifre) {
+        Kullanici k = kullaniciBul(kullaniciAdi == null ? null : kullaniciAdi.trim());
+        if (k == null || !ayniMetin(k.getAd(), ad) || !ayniMetin(k.getSoyad(), soyad)) {
+            throw new IllegalArgumentException("Girilen bilgiler kayıtlarla eşleşmiyor.");
+        }
+        if (yeniSifre == null || yeniSifre.isBlank()) {
+            throw new IllegalArgumentException("Yeni şifre boş olamaz.");
+        }
+        k.setSifreOzeti(sha256(yeniSifre));
+        kullanicilariKaydet();
+    }
+
+    /** Ad/soyad karşılaştırması: büyük-küçük harf ve Türkçe karakter (İ/I, ı/i, ğ/g...) farkı yok sayılır. */
+    private static boolean ayniMetin(String a, String b) {
+        return a != null && b != null && sadelestir(a).equals(sadelestir(b));
+    }
+
+    private static String sadelestir(String metin) {
+        String s = metin.trim().toLowerCase(Locale.forLanguageTag("tr")).replace('ı', 'i');
+        return java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+    }
+
+    // KullaniciServisi ile aynı SHA-256 özeti (şifreler özetlenerek saklanır)
+    private static String sha256(String metin) {
+        try {
+            byte[] baytlar = MessageDigest.getInstance("SHA-256")
+                    .digest(metin.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : baytlar) sb.append(String.format("%02x", b & 255));
+            return sb.toString();
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("Şifre özeti oluşturulamadı.", e);
+        }
+    }
+
+    /** Kullanıcı kimliği -> kullanıcı adı eşlemesini Merve'nin karma tablosunda (HashTable) hazırlar. */
+    public KimlikIsimTablosu kullaniciIsimTablosu() {
+        KimlikIsimTablosu tablo = new KimlikIsimTablosu();
+        for (Kullanici k : kullanicilar.listele()) tablo.ekle(k.getKullaniciId(), k.getKullaniciAdi());
+        return tablo;
+    }
 
     public Kullanici kullaniciBul(String kullaniciAdi) {
         if (kullaniciAdi == null) return null;

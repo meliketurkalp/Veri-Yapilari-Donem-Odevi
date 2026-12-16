@@ -168,23 +168,35 @@ public class CiftYonluBagliListe<T> {
     }
 
     // Dosyadaki planları okuyup bağlı listeye yükler
-    @SuppressWarnings("unchecked")
+       @SuppressWarnings("unchecked")
     public void dosyadanYukle() {
         File dosya = new File(DOSYA_YOLU);
-        if (!dosya.exists()) return;
+        if (!dosya.exists()) {
+            try {
+                if (dosya.getParentFile() != null) dosya.getParentFile().mkdirs();
+                dosya.createNewFile();
+            } catch (IOException e) {
+                System.out.println("Plan dosyası oluşturulamadı: " + e.getMessage());
+            }
+            return;
+        }
 
         try (BufferedReader reader = new BufferedReader(new FileReader(dosya))) {
             String satir;
             while ((satir = reader.readLine()) != null) {
-                if (!satir.trim().isEmpty()) {
+                if (satir.trim().isEmpty()) continue;
+                try {
                     CalismaPlani plan = CalismaPlani.dosyadanOlustur(satir);
                     ekle((T) plan);
+                } catch (Exception e) {
+                    System.out.println("Bozuk plan satırı atlandı: " + satir);
                 }
             }
         } catch (IOException e) {
             System.out.println("Plan dosyası okuma hatası: " + e.getMessage());
         }
     }
+
 
     // Plan ID'ye göre arama
     public CalismaPlani planAra(int planId) {

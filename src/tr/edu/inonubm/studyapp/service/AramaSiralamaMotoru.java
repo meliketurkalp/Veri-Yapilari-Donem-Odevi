@@ -17,14 +17,24 @@ public class AramaSiralamaMotoru {
             sonuc.addAll(planlar);
             return sonuc;
         }
-        String aranan = metin.trim().toLowerCase(TR);
+        String aranan = sadelestir(metin);
         for (CalismaPlani p : planlar) {
-            if (p.getDersAdi().toLowerCase(TR).contains(aranan)
-                    || p.getKonu().toLowerCase(TR).contains(aranan)) {
+            if (sadelestir(p.getDersAdi()).contains(aranan)
+                    || sadelestir(p.getKonu()).contains(aranan)) {
                 sonuc.add(p);
             }
         }
         return sonuc;
+    }
+
+    /**
+     * Aramada büyük/küçük harf ve Türkçe karakter farkını yok sayar:
+     * "Ağaç", "AGAC", "agaç" ve "ağac" aynı şekilde eşleşir (ğ=g, ı=i, ş=s, ç=c, ö=o, ü=u).
+     */
+    static String sadelestir(String metin) {
+        String s = metin == null ? "" : metin.trim().toLowerCase(TR).replace('ı', 'i');
+        s = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD);
+        return s.replaceAll("\\p{M}", "");
     }
 
     /** Belirli bir güne ait planları getirir. */

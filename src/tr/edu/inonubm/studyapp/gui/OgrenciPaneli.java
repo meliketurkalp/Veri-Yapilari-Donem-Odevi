@@ -57,6 +57,7 @@ public class OgrenciPaneli extends JDialog {
     private final List<String> satirDurum = new ArrayList<>();
 
     private JLabel lblBilgi, lblAy, lblTarih, lblOzet;
+    private JButton btnOnayla, btnAktarimGeriAl;
     private JPanel izgara;
     private JProgressBar cubuk;
     private DefaultTableModel model;
@@ -71,7 +72,7 @@ public class OgrenciPaneli extends JDialog {
         this.kullaniciId = kullaniciId;
         this.planlar = planlar;
 
-        setSize(1150, 740);
+        setSize(1150, 790);
         setLocationRelativeTo(ebeveyn);
         getContentPane().setBackground(GirisEkrani.ARKAPLAN);
         getContentPane().setLayout(new BorderLayout());
@@ -82,6 +83,7 @@ public class OgrenciPaneli extends JDialog {
 
         profilYukle();
         yenile();
+        javax.swing.SwingUtilities.invokeLater(this::gecikmisPlanlariHatirlat);
     }
 
     // ---------- ARAYÜZ ----------
@@ -94,7 +96,15 @@ public class OgrenciPaneli extends JDialog {
         JLabel baslik = new JLabel("Öğrenci Paneli  |  " + kullaniciAdi);
         baslik.setFont(GirisEkrani.BASLIK.deriveFont(20f));
         baslik.setForeground(Color.WHITE);
-        p.add(baslik, BorderLayout.NORTH);
+        JButton btnDon = new JButton("ANA SAYFAYA DÖN");
+        GirisEkrani.butonStili(btnDon, Color.WHITE, GirisEkrani.LACIVERT);
+        btnDon.setPreferredSize(new Dimension(170, 34));
+        btnDon.addActionListener(e -> dispose());
+        JPanel ustSatir = new JPanel(new BorderLayout());
+        ustSatir.setOpaque(false);
+        ustSatir.add(baslik, BorderLayout.WEST);
+        ustSatir.add(btnDon, BorderLayout.EAST);
+        p.add(ustSatir, BorderLayout.NORTH);
 
         lblBilgi = new JLabel(" ");
         lblBilgi.setFont(GirisEkrani.NORMAL);
@@ -112,9 +122,9 @@ public class OgrenciPaneli extends JDialog {
 
         JPanel ust = new JPanel(new BorderLayout());
         ust.setOpaque(false);
-        JButton onceki = kucukButon("◀");
+        JButton onceki = kucukButon("<");
         onceki.addActionListener(e -> { ay = ay.minusMonths(1); takvimCiz(); });
-        JButton sonraki = kucukButon("▶");
+        JButton sonraki = kucukButon(">");
         sonraki.addActionListener(e -> { ay = ay.plusMonths(1); takvimCiz(); });
         lblAy = new JLabel("", SwingConstants.CENTER);
         lblAy.setFont(GirisEkrani.KALIN.deriveFont(16f));
@@ -216,7 +226,7 @@ public class OgrenciPaneli extends JDialog {
         }
         alt.add(form, BorderLayout.CENTER);
 
-        JPanel butonlar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        JPanel butonlar = new JPanel(new java.awt.GridLayout(2, 3, 10, 8));
         butonlar.setOpaque(false);
         btnEkle = buton("GÖREV EKLE", GirisEkrani.MAVI);
         btnEkle.addActionListener(e -> gorevEkle());
@@ -230,6 +240,12 @@ public class OgrenciPaneli extends JDialog {
         JButton btnGeriAl = buton("SİLMEYİ GERİ AL", GirisEkrani.LACIVERT);
         btnGeriAl.addActionListener(e -> silmeyiGeriAl());
         butonlar.add(btnGeriAl);
+        btnAktarimGeriAl = buton("AKTARIMI GERİ AL", new Color(120, 80, 200));
+        btnAktarimGeriAl.addActionListener(e -> aktarimiGeriAl());
+        butonlar.add(btnAktarimGeriAl);
+        btnOnayla = buton("GÜNÜ ONAYLA", new Color(40, 160, 100));
+        btnOnayla.addActionListener(e -> gunuOnayla());
+        butonlar.add(btnOnayla);
         alt.add(butonlar, BorderLayout.SOUTH);
 
         p.add(alt, BorderLayout.SOUTH);
@@ -381,14 +397,18 @@ public class OgrenciPaneli extends JDialog {
             if (!d.equals("ERTELENDI")) toplam += p.getHedefSureDakika();
         }
         // Tamamlanan süreyi Diyar'ın HesaplamaMotoru çalışma kayıtlarından hesaplar
-        biten = Math.min(toplam, servisler.hesaplama().gunlukToplamDakikaUzun(kullaniciId, secili));
-        cubuk.setValue(toplam == 0 ? 0 : (int) (biten * 100.0 / toplam));
-        lblOzet.setText("Günlük ilerleme: " + biten + " / " + toplam + " dk");
+                biten = Math.min(toplam, servisler.hesaplama().gunlukToplamDakikaUzun(kullaniciId, secili));
+                cubuk.setValue(toplam == 0 ? 0 : (int) (biten * 100.0 / toplam));
+        boolean onayli = servisler.gunlukTakip().onayliMi(kullaniciId, secili);
+        lblOzet.setText("Günlük ilerleme: " + biten + " / " + toplam + " dk"
+                + (toplam == 0 ? "" : onayli ? "     |     Gün onaylandı ✔" : "     |     Gün henüz onaylanmadı"));
 
         boolean kilit = gecmisMi();
         btnEkle.setEnabled(!kilit);
         btnErtele.setEnabled(!kilit);
         btnSil.setEnabled(!kilit);
+        btnAktarimGeriAl.setEnabled(!kilit);
+        btnOnayla.setEnabled(secili.equals(LocalDate.now()) && toplam > 0 && !onayli);
         takvimCiz();
     }
 
@@ -424,11 +444,12 @@ public class OgrenciPaneli extends JDialog {
             String ders = txtDers.getText().trim();
             String konu = txtKonu.getText().trim();
             String aciklama = txtAciklama.getText().trim();
-            int sure = Integer.parseInt(txtSure.getText().trim());
-            if (ders.contains(";") || konu.contains(";") || aciklama.contains(";")) {
-                uyar("Alanlarda ';' karakteri kullanılamaz.");
-                return;
-            }
+            int sure = GirisDogrulama.sureOku(txtSure.getText());
+            GirisDogrulama.metin("Ders adı", ders, GirisDogrulama.MAX_DERS, true);
+            GirisDogrulama.metin("Konu", konu, GirisDogrulama.MAX_KONU, true);
+            GirisDogrulama.metin("Açıklama", aciklama, GirisDogrulama.MAX_ACIKLAMA, false);
+            GirisDogrulama.tarih(secili);
+            GirisDogrulama.sure(sure, GirisDogrulama.gunlukToplam(planlar.listele(), kullaniciId, secili, -1, durumlar));
             CalismaPlani plan = new CalismaPlani(yeniPlanId(), kullaniciId, ders, konu, sure, secili, aciklama);
             planlar.ekle(plan);
             planlar.dosyayaKaydet();
@@ -438,8 +459,6 @@ public class OgrenciPaneli extends JDialog {
             txtSure.setText("");
             txtAciklama.setText("");
             yenile();
-        } catch (NumberFormatException ex) {
-            uyar("Hedef süre bir sayı olmalıdır (örn. 45).");
         } catch (IllegalArgumentException ex) {
             uyar(ex.getMessage());
         }
@@ -454,13 +473,54 @@ public class OgrenciPaneli extends JDialog {
 
         CalismaPlani eski = planlar.planAra(id);
         if (eski == null) return;
+        try {
+            GirisDogrulama.sure(eski.getHedefSureDakika(), GirisDogrulama.gunlukToplam(
+                    planlar.listele(), kullaniciId, secili.plusDays(1), -1, durumlar));
+        } catch (IllegalArgumentException ex) {
+            uyar("Yarına aktarılamadı. " + ex.getMessage());
+            return;
+        }
         CalismaPlani yeni = new CalismaPlani(yeniPlanId(), kullaniciId, eski.getDersAdi(), eski.getKonu(),
                 eski.getHedefSureDakika(), secili.plusDays(1), eski.getAciklama());
         planlar.ekle(yeni);
         planlar.dosyayaKaydet();
         durumlar.ayarla(yeni.getPlanId(), "BEKLIYOR");
-        durumlar.ayarla(id, "ERTELENDI");
+        durumlar.ertele(id, yeni.getPlanId()); // geri alabilmek için yarına açılan planın kimliği saklanır
         yenile();
+    }
+
+    /** Yarına aktarılan görevi geri alır: yarına açılan kopya silinir, görev yeniden bekliyor olur. */
+    private void aktarimiGeriAl() {
+        Integer id = seciliPlanId();
+        if (id == null) { uyar("Önce tablodan yarına aktarılmış (➜) bir görev seçin."); return; }
+        if (!durumlar.al(id).equals("ERTELENDI")) { uyar("Seçili görev yarına aktarılmamış."); return; }
+        CalismaPlani eski = planlar.planAra(id);
+        if (eski == null) return;
+
+        Integer kopyaId = durumlar.kopyaId(id);
+        if (kopyaId == null) kopyaId = kopyaBul(eski);   // eski kayıtlarda bağ yoksa aynı bilgili planı ara
+        if (kopyaId != null && planlar.planAra(kopyaId) != null) {
+            String kd = durumlar.al(kopyaId);
+            if (kd.equals("TAMAMLANDI")) { uyar("Yarına aktarılan görev tamamlanmış, geri alınamaz."); return; }
+            if (kd.equals("ERTELENDI")) { uyar("Bu görev tekrar ertelenmiş. Önce sonraki günden geri al."); return; }
+            if (!servisler.planServisi().planSil(kopyaId)) { uyar("Yarına aktarılan plan silinemedi."); return; }
+            durumlar.ayarla(kopyaId, "BEKLIYOR");
+        }
+        durumlar.ayarla(id, "BEKLIYOR");
+        yenile();
+    }
+
+    /** Eski aktarımlarda kopya bağı yoksa: aynı kullanıcı, ders, konu, süre ve ertesi gün tarihli planı bulur. */
+    private Integer kopyaBul(CalismaPlani eski) {
+        for (CalismaPlani p : planlar.listele()) {
+            if (p.getPlanId() != eski.getPlanId() && p.getKullaniciId() == kullaniciId
+                    && p.getPlanTarihi().equals(eski.getPlanTarihi().plusDays(1))
+                    && p.getDersAdi().equals(eski.getDersAdi()) && p.getKonu().equals(eski.getKonu())
+                    && p.getHedefSureDakika() == eski.getHedefSureDakika()) {
+                return p.getPlanId();
+            }
+        }
+        return null;
     }
 
     private void gorevSil() {
@@ -480,6 +540,26 @@ public class OgrenciPaneli extends JDialog {
             yenile();
         } else {
             uyar("Geri alınacak bir silme yok.");
+        }
+    }
+
+    /** Günün sonunda öğrencinin günü onaylaması (Diyar'ın GunlukTakipServisi). */
+    private void gunuOnayla() {
+        servisler.gunlukTakip().gunuOnayla(kullaniciId, secili);
+        yenile();
+        JOptionPane.showMessageDialog(this, "Gün onaylandı. Yeni bir kayıt eklenirse onay yeniden gerekir.");
+    }
+
+    /** Panel açılırken geçmişte tamamlanmamış (ertelenmemiş) plan varsa öğrenciyi uyarır. */
+    private void gecikmisPlanlariHatirlat() {
+        int sayi = 0;
+        for (CalismaPlani p : servisler.gunlukTakip().gecikmisPlanlar(kullaniciId, LocalDate.now())) {
+            if (!durumlar.al(p.getPlanId()).equals("ERTELENDI")) sayi++;
+        }
+        if (sayi > 0) {
+            JOptionPane.showMessageDialog(this, "Geçmişte tamamlanmamış " + sayi
+                    + " planın var. Takvimde ✘ ile işaretli günlere bakabilirsin.",
+                    "Geciken Planlar", JOptionPane.INFORMATION_MESSAGE);
         }
     }
 

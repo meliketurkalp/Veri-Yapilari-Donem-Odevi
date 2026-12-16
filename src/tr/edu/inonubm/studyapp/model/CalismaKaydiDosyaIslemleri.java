@@ -19,16 +19,28 @@ public class CalismaKaydiDosyaIslemleri {
         }
     }
 
-    public static List<CalismaKaydi> tumunuOku() {
+    
+        public static List<CalismaKaydi> tumunuOku() {
         List<CalismaKaydi> liste = new ArrayList<>();
         File dosya = new File(DOSYA_YOLU);
-        if (!dosya.exists()) return liste;
+        if (!dosya.exists()) {
+            try {
+                if (dosya.getParentFile() != null) dosya.getParentFile().mkdirs();
+                dosya.createNewFile();
+            } catch (IOException e) {
+                System.out.println("Dosya oluşturulamadı: " + e.getMessage());
+            }
+            return liste;
+        }
 
         try (BufferedReader reader = new BufferedReader(new FileReader(dosya))) {
             String satir;
             while ((satir = reader.readLine()) != null) {
-                if (!satir.trim().isEmpty()) {
+                if (satir.trim().isEmpty()) continue;
+                try {
                     liste.add(CalismaKaydi.dosyadanOlustur(satir));
+                } catch (Exception e) {
+                    System.out.println("Bozuk çalışma kaydı satırı atlandı: " + satir);
                 }
             }
         } catch (IOException e) {
@@ -36,6 +48,8 @@ public class CalismaKaydiDosyaIslemleri {
         }
         return liste;
     }
+
+   
 
     public static void yazdir() {
         for (CalismaKaydi k : tumunuOku()) {

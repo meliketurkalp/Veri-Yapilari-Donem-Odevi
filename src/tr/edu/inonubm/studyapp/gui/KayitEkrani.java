@@ -6,9 +6,9 @@ import tr.edu.inonubm.studyapp.service.UygulamaServisleri;
 /** Yeni kullanıcı kaydı. Doğrulama ve kayıt işini Diyar'ın KullaniciServisi yapar. */
 public class KayitEkrani extends JFrame {
 
-    private JTextField txtKullaniciAdi, txtAd, txtSoyad, txtOkul, txtSinif;
+    private JTextField txtKullaniciAdi, txtAd, txtSoyad, txtOkul;
     private JPasswordField txtSifre;
-    private JComboBox<String> cmbRol;
+    private JComboBox<String> cmbRol, cmbSinif;
 
     public KayitEkrani() {
         setTitle("METADS - Yeni Kullanıcı Kaydı");
@@ -23,7 +23,12 @@ public class KayitEkrani extends JFrame {
         txtAd = new JTextField();
         txtSoyad = new JTextField();
         txtOkul = new JTextField();
-        txtSinif = new JTextField();
+        cmbSinif = new JComboBox<>(new String[] { "1", "2", "3", "4" });
+
+        GirisDogrulama.sinirla(txtKullaniciAdi, GirisDogrulama.MAX_KULLANICI_ADI);
+        GirisDogrulama.sinirla(txtAd, GirisDogrulama.MAX_AD);
+        GirisDogrulama.sinirla(txtSoyad, GirisDogrulama.MAX_AD);
+        GirisDogrulama.sinirla(txtOkul, GirisDogrulama.MAX_BOLUM);
 
         satir("Kullanıcı Adı:", txtKullaniciAdi, 30);
         satir("Şifre:", txtSifre, 75);
@@ -31,12 +36,12 @@ public class KayitEkrani extends JFrame {
         satir("Ad:", txtAd, 165);
         satir("Soyad:", txtSoyad, 210);
         satir("Okul / Bölüm:", txtOkul, 255);
-        satir("Sınıf (sayı):", txtSinif, 300);
+        satir("Sınıf (1-4):", cmbSinif, 300);
 
         // Yönetici seçilirse öğrenci bilgileri kapanır
         cmbRol.addActionListener(e -> {
             boolean ogrenci = "Öğrenci".equals(cmbRol.getSelectedItem());
-            for (JTextField f : new JTextField[] { txtAd, txtSoyad, txtOkul, txtSinif }) {
+            for (JComponent f : new JComponent[] { txtAd, txtSoyad, txtOkul, cmbSinif }) {
                 f.setEnabled(ogrenci);
             }
         });
@@ -56,42 +61,33 @@ public class KayitEkrani extends JFrame {
     }
 
     private void kayitOl() {
-        String kAdi = txtKullaniciAdi.getText().trim();
-        String sifre = new String(txtSifre.getPassword()).trim();
         String rol = (String) cmbRol.getSelectedItem();
         boolean ogrenci = "Öğrenci".equals(rol);
-
-        if (kAdi.isEmpty() || sifre.isEmpty()) {
-            hata("Kullanıcı adı ve şifre boş bırakılamaz!");
-            return;
-        }
-
-        String ad = txtAd.getText().trim();
-        String soyad = txtSoyad.getText().trim();
-        String okul = txtOkul.getText().trim();
-        int sinif = 1;
-        if (ogrenci) {
-            try {
-                sinif = Integer.parseInt(txtSinif.getText().trim());
-            } catch (NumberFormatException ex) {
-                hata("Sınıf bir sayı olmalıdır (örn. 2).");
-                return;
-            }
-        } else {
-            // Yöneticiden öğrenci bilgisi istenmez
-            ad = kAdi;
-            soyad = "Yönetici";
-            okul = "Yönetim";
-        }
+        String sifre = new String(txtSifre.getPassword());
 
         try {
-            UygulamaServisleri.getir().kullaniciServisi().kayitOl(kAdi, ad, soyad, okul, sinif, sifre, rol);
+            String kAdi = GirisDogrulama.metin("Kullanıcı adı", txtKullaniciAdi.getText(),
+                    GirisDogrulama.MAX_KULLANICI_ADI, true);
+            if (kAdi.length() < 3) throw new IllegalArgumentException("Kullanıcı adı en az 3 karakter olmalıdır.");
+            if (sifre.trim().length() < GirisDogrulama.MIN_SIFRE || sifre.length() > GirisDogrulama.MAX_SIFRE) {
+                throw new IllegalArgumentException("Şifre " + GirisDogrulama.MIN_SIFRE + " ile "
+                        + GirisDogrulama.MAX_SIFRE + " karakter arasında olmalıdır.");
+            }
+
+            String ad = kAdi, soyad = "Yönetici", okul = "Yönetim";
+            int sinif = 1;
+            if (ogrenci) {
+                ad = GirisDogrulama.metin("Ad", txtAd.getText(), GirisDogrulama.MAX_AD, true);
+                soyad = GirisDogrulama.metin("Soyad", txtSoyad.getText(), GirisDogrulama.MAX_AD, true);
+                okul = GirisDogrulama.metin("Okul / Bölüm", txtOkul.getText(), GirisDogrulama.MAX_BOLUM, true);
+                sinif = Integer.parseInt((String) cmbSinif.getSelectedItem());
+            }
+            UygulamaServisleri.getir().kullaniciServisi().kayitOl(kAdi, ad, soyad, okul, sinif, sifre.trim(), rol);
+            JOptionPane.showMessageDialog(this, "Kayıt başarıyla oluşturuldu: " + kAdi);
+            dispose();
         } catch (IllegalArgumentException ex) {
             hata(ex.getMessage());
-            return;
         }
-        JOptionPane.showMessageDialog(this, "Kayıt başarıyla oluşturuldu: " + kAdi);
-        dispose();
     }
 
     private void hata(String mesaj) {

@@ -12,7 +12,6 @@ import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JDialog;
@@ -25,6 +24,7 @@ import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 import tr.edu.inonubm.studyapp.model.CalismaPlani;
 import tr.edu.inonubm.studyapp.service.AramaSiralamaMotoru;
+import tr.edu.inonubm.studyapp.structure.KimlikIsimTablosu;
 
 /** Aylık takvim görünümü: günlerde plan sayısı görünür, güne tıklayınca gün detayı açılır. */
 @SuppressWarnings("serial")
@@ -40,14 +40,14 @@ public class TakvimEkrani extends JFrame {
     private JPanel izgara;
 
     /** Kullanıcı ID -> kullanıcı adı. null ise öğrenci görünümü (isim sütunu yok). */
-    private final Map<Integer, String> adlar;
+    private final KimlikIsimTablosu adlar;
 
     public TakvimEkrani(List<CalismaPlani> planlar) {
         this(planlar, null);
     }
 
     /** Verilen plan listesi takvimde gösterilir. adlar doluysa (yönetici) gün detayında öğrenci adı da görünür. */
-    public TakvimEkrani(List<CalismaPlani> planlar, Map<Integer, String> adlar) {
+    public TakvimEkrani(List<CalismaPlani> planlar, KimlikIsimTablosu adlar) {
         this.adlar = adlar;
         this.planlar = new ArrayList<>(planlar);
 
@@ -76,12 +76,12 @@ public class TakvimEkrani extends JFrame {
         lblAy.setForeground(Color.WHITE);
         p.add(lblAy, BorderLayout.CENTER);
 
-        JButton btnOnceki = ustButon("◀");
+        JButton btnOnceki = ustButon("<");
         btnOnceki.addActionListener(e -> {
             ay = ay.minusMonths(1);
             ayiCiz();
         });
-        JButton btnSonraki = ustButon("▶");
+        JButton btnSonraki = ustButon(">");
         btnSonraki.addActionListener(e -> {
             ay = ay.plusMonths(1);
             ayiCiz();
@@ -220,7 +220,7 @@ public class TakvimEkrani extends JFrame {
             long toplamDakika = 0;
             for (CalismaPlani p : sirali) {
                 if (yon) {
-                    model.addRow(new Object[] { adlar.getOrDefault(p.getKullaniciId(), "?"),
+                    model.addRow(new Object[] { ad(p.getKullaniciId()),
                             p.getDersAdi(), p.getKonu(), p.getHedefSureDakika(), p.getAciklama() });
                 } else {
                     model.addRow(new Object[] { p.getDersAdi(), p.getKonu(),
@@ -244,5 +244,11 @@ public class TakvimEkrani extends JFrame {
             d.getContentPane().add(toplam, BorderLayout.SOUTH);
         }
         d.setVisible(true);
+    }
+
+    /** Plan sahibinin adını karma tablodan (HashTable) bulur. */
+    private String ad(int kullaniciId) {
+        String ad = adlar.isimBul(kullaniciId);
+        return ad == null ? "?" : ad;
     }
 }

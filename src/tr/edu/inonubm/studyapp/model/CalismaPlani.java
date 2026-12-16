@@ -100,24 +100,30 @@ public class CalismaPlani {
         return "Plan [ID=" + planId + ", Kullanıcı=" + kullaniciId + ", Ders=" + dersAdi + 
                ", Konu=" + konu + ", Hedef=" + hedefSureDakika + " dk, Tarih=" + planTarihi + "]";
     }
-	public String dosyayaFormatla() {
-        String temizAciklama = (aciklama == null || aciklama.trim().isEmpty()) ? "-" : aciklama.replace(";", ",");
+    private static final String BOS_DEGER = "__BOS__";
+
+    public String dosyayaFormatla() {
+        String temizAciklama = (aciklama == null || aciklama.isEmpty()) ? BOS_DEGER : aciklama.replace(";", ",");
         return planId + ";" + kullaniciId + ";" + dersAdi + ";" + konu + ";" +
                hedefSureDakika + ";" + planTarihi.toString() + ";" + temizAciklama;
     }
 
     public static CalismaPlani dosyadanOlustur(String satir) {
-        String[] p = satir.split(";");
+        String[] p = satir.split(";", -1);
+        if (p.length < 7) {
+            throw new IllegalArgumentException("Eksik sütunlu satır: " + satir);
+        }
         return new CalismaPlani(
-            Integer.parseInt(p[0]),
-            Integer.parseInt(p[1]),
+            Integer.parseInt(p[0].trim()),
+            Integer.parseInt(p[1].trim()),
             p[2],
             p[3],
-            Integer.parseInt(p[4]),
-            LocalDate.parse(p[5]),
-            p[6].equals("-") ? "" : p[6]
+            Integer.parseInt(p[4].trim()),
+            LocalDate.parse(p[5].trim()),
+            p[6].equals(BOS_DEGER) ? "" : p[6]
         );
     }
+
 }
 
 

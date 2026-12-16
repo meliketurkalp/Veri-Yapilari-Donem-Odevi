@@ -30,20 +30,26 @@ public class CalismaKaydi {
         gerceklesenSureDakika = dakika;
     }
     public void setAciklama(String metin) { aciklama = metin; }
+       private static final String BOS_DEGER = "__BOS__";
+
     public String dosyayaFormatla() {
-        String temizAciklama = (aciklama == null || aciklama.trim().isEmpty()) ? "-" : aciklama.replace(";", ",");
-        String tarihStr = (calisilanTarih == null) ? "-" : calisilanTarih.toString();
+        String temizAciklama = (aciklama == null || aciklama.isEmpty()) ? BOS_DEGER : aciklama.replace(";", ",");
+        String tarihStr = (calisilanTarih == null) ? BOS_DEGER : calisilanTarih.toString();
         return kayitId + ";" + planId + ";" + tarihStr + ";" + gerceklesenSureDakika + ";" + temizAciklama;
     }
 
     public static CalismaKaydi dosyadanOlustur(String satir) {
-        String[] p = satir.split(";");
-        CalismaKaydi kayit = new CalismaKaydi(Integer.parseInt(p[0]), Integer.parseInt(p[1]));
-        kayit.calisilanTarih = p[2].equals("-") ? null : LocalDate.parse(p[2]);
-        kayit.gerceklesenSureDakika = Integer.parseInt(p[3]);
-        kayit.aciklama = p[4].equals("-") ? "" : p[4];
+        String[] p = satir.split(";", -1);
+        if (p.length < 5) {
+            throw new IllegalArgumentException("Eksik sütunlu satır: " + satir);
+        }
+        CalismaKaydi kayit = new CalismaKaydi(Integer.parseInt(p[0].trim()), Integer.parseInt(p[1].trim()));
+        kayit.calisilanTarih = p[2].equals(BOS_DEGER) ? null : LocalDate.parse(p[2].trim());
+        kayit.gerceklesenSureDakika = Integer.parseInt(p[3].trim());
+        kayit.aciklama = p[4].equals(BOS_DEGER) ? "" : p[4];
         return kayit;
     }
+
 
     @Override
     public String toString() {
