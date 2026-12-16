@@ -49,7 +49,10 @@ public class GunlukTakipServisi {
     /** Kayıt düzeltilince o gün yeniden onaylanmalıdır. */
     public void onayiGecersizKil(int kullaniciId, LocalDate tarih) {
         GunlukOnay onay = onayBul(kullaniciId, tarih);
-        if (onay != null) onay.onayiKaldir();
+        if (onay != null && onay.isOnaylandiMi()) {
+            onay.onayiKaldir();
+            kaydet.run();
+        }
     }
 
     public List<CalismaPlani> gecikmisPlanlar(int kullaniciId, LocalDate bugun) {

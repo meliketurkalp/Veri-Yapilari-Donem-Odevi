@@ -217,7 +217,7 @@ public class TakvimEkrani extends JFrame {
                 @Override
                 public boolean isCellEditable(int satir, int kolon) { return false; }
             };
-            int toplamDakika = 0;
+            long toplamDakika = 0;
             for (CalismaPlani p : sirali) {
                 if (yon) {
                     model.addRow(new Object[] { ad(p.getKullaniciId()),

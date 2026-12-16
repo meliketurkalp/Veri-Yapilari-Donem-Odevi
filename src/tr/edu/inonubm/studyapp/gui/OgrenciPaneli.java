@@ -388,7 +388,7 @@ public class OgrenciPaneli extends JDialog {
         lblTarih.setText(secili + (gecmisMi() ? "  (geçmiş - değiştirilemez)" : ""));
         model.setRowCount(0);
         satirDurum.clear();
-        int toplam = 0, biten = 0;
+        long toplam = 0, biten = 0;
         for (CalismaPlani p : gununPlanlari()) {
             String d = durumlar.al(p.getPlanId());
             satirDurum.add(d);
@@ -397,8 +397,8 @@ public class OgrenciPaneli extends JDialog {
             if (!d.equals("ERTELENDI")) toplam += p.getHedefSureDakika();
         }
         // Tamamlanan süreyi Diyar'ın HesaplamaMotoru çalışma kayıtlarından hesaplar
-        biten = Math.min(toplam, servisler.hesaplama().gunlukToplamDakika(kullaniciId, secili));
-        cubuk.setValue(toplam == 0 ? 0 : (int) (biten * 100L / toplam));
+                biten = Math.min(toplam, servisler.hesaplama().gunlukToplamDakikaUzun(kullaniciId, secili));
+                cubuk.setValue(toplam == 0 ? 0 : (int) (biten * 100.0 / toplam));
         boolean onayli = servisler.gunlukTakip().onayliMi(kullaniciId, secili);
         lblOzet.setText("Günlük ilerleme: " + biten + " / " + toplam + " dk"
                 + (toplam == 0 ? "" : onayli ? "     |     Gün onaylandı ✔" : "     |     Gün henüz onaylanmadı"));

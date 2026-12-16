@@ -349,7 +349,9 @@ public class AnaEkran extends JFrame {
             }
             alanlariKontrolEt(ders, konu, sure, aciklama, tarih, id);
 
-            if (planServisi.planGuncelle(id, ders, konu, sure, tarih, aciklama)) {
+            CalismaPlani seciliPlan = planlar.planAra(id);
+            if (seciliPlan != null && servisler.kayitServisi().planGuncelleVeKaydiUyarla(
+                    seciliPlan.getKullaniciId(), id, ders, konu, sure, tarih, aciklama, planServisi)) {
                 tabloyuYenile();
                 JOptionPane.showMessageDialog(this, "Plan güncellendi.");
             }

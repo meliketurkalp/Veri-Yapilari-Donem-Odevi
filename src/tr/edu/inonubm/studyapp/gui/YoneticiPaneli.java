@@ -39,7 +39,8 @@ public class YoneticiPaneli extends JDialog {
         String kullanici;
         String adSoyad = "-";
         String okulSinif = "-";
-        int toplam, biten, yuzde;
+        long toplam, biten;
+        int yuzde;
     }
 
     private final String yoneticiAdi;
@@ -189,8 +190,8 @@ public class YoneticiPaneli extends JDialog {
         }
         for (Sonuc s : ogrenciler) {
             // Tamamlanan süre: Diyar'ın HesaplamaMotoru haftalık çalışma kayıtları toplamı
-            s.biten = Math.min(s.toplam, servisler.hesaplama().haftalikToplamDakika(s.id, haftaBasi));
-            s.yuzde = s.toplam == 0 ? 0 : (int) (s.biten * 100L / s.toplam);
+            s.biten = Math.min(s.toplam, servisler.hesaplama().haftalikToplamDakikaUzun(s.id, haftaBasi));
+            s.yuzde = s.toplam == 0 ? 0 : (int) (s.biten * 100.0 / s.toplam);
         }
 
         birlestirmeSirala(ogrenciler);
@@ -226,7 +227,7 @@ public class YoneticiPaneli extends JDialog {
     /** Önce başarı yüzdesi (yüksek önce), eşitse tamamlanan dakika, o da eşitse kullanıcı adı. */
     private static int karsilastir(Sonuc a, Sonuc b) {
         if (a.yuzde != b.yuzde) return b.yuzde - a.yuzde;
-        if (a.biten != b.biten) return b.biten - a.biten;
+        if (a.biten != b.biten) return Long.compare(b.biten, a.biten);
         return a.kullanici.compareToIgnoreCase(b.kullanici);
     }
 
