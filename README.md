@@ -60,8 +60,46 @@ METADS; kullanıcıların ders ve konu bazlı çalışma planları oluşturması
 - Veriler `data/` klasöründeki metin dosyalarında tutulur (planlar, kullanıcılar, çalışma kayıtları, günlük onaylar, mesajlar).
 
 ### Merve — Karma Tablo (Hash Table) Denemesi
-* `HashTable.java`, `Node.java` ve `KarmaTabloDenemesi.java`: Temel karma tablo yapısı ve düğüm denemesi eklendi.
-* *Sıradaki adım:* `DosyaYonetimi` sınıfını tamamlamak.
+## Dosya İşlemleri (Veri Kalıcılığı) ve Hash Tablosu Entegrasyonu
+
+Projede kullanılan veri yapıları (Hash Tablosu ve Çift Yönlü Bağlı Liste) ile model nesnelerinin program kapandıktan sonra kaybolmaması için **Java File I/O (`BufferedReader` / `BufferedWriter`)** tabanlı kalıcı depolama altyapısı oluşturulmuştur.
+
+### Genel Mimari ve Teknik Özellikler
+* **Tampon Bellekli Okuma/Yazma:** Disk erişim maliyetini azaltmak ve satır bazlı işlem (`readLine()`, `newLine()`) yapabilmek için standart `FileReader` ve `FileWriter` sınıfları `BufferedReader` ve `BufferedWriter` ile sarmalanmıştır.
+* **Otomatik Dizin Yönetimi:** Kayıt dosyalarının bulunduğu `data/` klasörünün eksik olması durumunda `FileNotFoundException` hatasını önlemek için `dosya.getParentFile().mkdirs()` kontrolü eklenmiştir.
+* **Veri Formatı:** Tüm kayıtlar `.txt` dosyalarında noktalı virgül (`;`) ayıracı ile yapılandırılmış satırlar halinde tutulmaktadır.
+* **Tutarlı Güncelleme ve Silme:** Kayıt silme ve güncelleme işlemlerinde veri bütünlüğünü korumak amacıyla dosyalar `FileWriter(..., false)` (üzerine yazma) moduyla güncel bellek durumuna göre yeniden yazılır.
+
+---
+
+### Modül Bazlı Yapılan Geliştirmeler
+
+#### 1. Hash Tablosu Modülü (`HashTable.java`, `Node.java`, `Main.java`)
+* **Yapı ve Çakışma Çözümü:** Sabit `10` boyutlu (`size = 10`) dizi üzerinde, çakışmaları (collision) önlemek için **Separate Chaining (Ayrık Zincirleme - Tek Yönlü Bağlı Liste)** yöntemi uygulanmıştır.
+* **Hash Fonksiyonu:** Öğrenci okul numarasının son rakamını negatif değerlere karşı güvenli şekilde hesaplayan `Math.abs(key) % size` fonksiyonu kullanılmıştır.
+* **CRUD ve Kalıcılık:** `ekle`, `ara`, `guncelle`, `sil` ve `yazdir` işlemlerinin yanı sıra `dosyayaKaydet()` ve `dosyadanYukle()` metotları eklenmiştir.
+* **Konsol Arayüzü:** `Main.java` içerisinde kullanıcı etkileşimli `Scanner` menüsü oluşturulmuş; program başlatıldığında `data/hash_kayitlari.txt` dosyasındaki kayıtların otomatik olarak belleğe yüklenmesi sağlanmıştır.
+
+#### 2. Model Sınıfları ve Dosya Yöneticileri (`src/model/`)
+Mevcut model sınıflarının değişken yapıları korunarak her sınıfa nesneyi dosya satırına dönüştüren `dosyayaFormatla()` ve satırdan nesne üreten `dosyadanOlustur(String satir)` metotları eklenmiş, her biri için ayrı CRUD dosya yöneticisi yazılmıştır:
+* **`Kullanici` & `KullaniciDosyaIslemleri`:** Kullanıcı bilgilerini `data/kullanicilar.txt` dosyasında saklar; ekleme, listeleme, ID ile arama, güncelleme ve silme işlemlerini gerçekleştirir.
+* **`CalismaKaydi` & `CalismaKaydiDosyaIslemleri`:** Gerçekleşen çalışma oturumlarını `data/calisma_kayitlari.txt` dosyasında kalıcı olarak yönetir.
+* **`GunlukOnay` & `GunlukOnayDosyaIslemleri`:** Günlük çalışma onay durumlarını ve zaman damgalarını (`LocalDateTime`) `data/gunluk_onaylar.txt` dosyasında tutar.
+
+#### 3. Çift Yönlü Bağlı Liste ve Çalışma Planları (`src/tr/edu/inonubm/studyapp/`)
+* **`CalismaPlani` & `CiftYonluBagliListe<T>`:** Çift yönlü bağlı liste üzerinde tutulan çalışma planlarının kalıcı olması için `dosyayaKaydet()`, `dosyadanYukle()`, `planAra()`, `planGuncelle()` ve `planSil()` metotları eklenerek verilerin `data/calisma_planlari.txt` dosyasıyla senkronize çalışması sağlanmıştır.
+
+---
+
+### Veri Dosyaları Yapısı (`data/`)
+```text
+data/
+├── hash_kayitlari.txt      # Hash Tablosu öğrenci numarası ve isim kayıtları (okulNo;isim)
+├── kullanicilar.txt        # Sistem kullanıcı kayıtları
+├── calisma_planlari.txt    # Çift yönlü bağlı listede tutulan çalışma planları
+├── calisma_kayitlari.txt   # Tamamlanan çalışma süresi ve oturum kayıtları
+└── gunluk_onaylar.txt      # Günlük onay durumları ve zaman bilgileri
+
 
 ## Çalıştırma Adımları
 1. Depoyu bilgisayarınıza klonlayın ve projeyi Eclipse IDE üzerinden içe aktarın (**File > Import > Existing Projects into Workspace**).
