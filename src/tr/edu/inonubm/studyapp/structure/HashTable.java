@@ -101,20 +101,33 @@ public class HashTable {
             System.out.println("Dosyaya yazma hatası: "+e.getMessage()) ;
         }
     }
-    public void dosyadanYukle(){
-        File dosya= new File(DOSYA_YOLU);
-        if(!dosya.exists()) return;
+       void dosyadanYukle() {
+        File dosya = new File(DOSYA_YOLU);
+        if (!dosya.exists()) {
+            try {
+                if (dosya.getParentFile() != null) dosya.getParentFile().mkdirs();
+                dosya.createNewFile();
+            } catch (IOException e) {
+                System.out.println("Hash dosyası oluşturulamadı: " + e.getMessage());
+            }
+            return;
+        }
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(dosya))){
+        try (BufferedReader reader = new BufferedReader(new FileReader(dosya))) {
             String satir;
-            while ((satir=reader.readLine())!=null){
-                if (!satir.trim().isEmpty()){
-                    String[]parcalar=satir.split(";");
-                    bellegeEkle(Integer.parseInt(parcalar[0]),parcalar[1]);
+            while ((satir = reader.readLine()) != null) {
+                if (satir.trim().isEmpty()) continue;
+                try {
+                    String[] parcalar = satir.split(";", -1);
+                    if (parcalar.length < 2) continue;
+                    bellegeEkle(Integer.parseInt(parcalar[0].trim()), parcalar[1]);
+                } catch (Exception e) {
+                    System.out.println("Bozuk hash satırı atlandı: " + satir);
                 }
             }
-        }catch(IOException e){
-            System.out.println("Dosya okuma hatası : "+e.getMessage());
+        } catch (IOException e) {
+            System.out.println("Dosya okuma hatası: " + e.getMessage());
         }
     }
+
 }
