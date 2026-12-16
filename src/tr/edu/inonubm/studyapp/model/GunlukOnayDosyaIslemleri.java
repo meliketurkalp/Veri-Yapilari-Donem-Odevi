@@ -22,16 +22,27 @@ public class GunlukOnayDosyaIslemleri {
     }
 
     // 2. OKUMA
-    public static List<GunlukOnay> tumunuOku() {
+        public static List<GunlukOnay> tumunuOku() {
         List<GunlukOnay> liste = new ArrayList<>();
         File dosya = new File(DOSYA_YOLU);
-        if (!dosya.exists()) return liste;
+        if (!dosya.exists()) {
+            try {
+                if (dosya.getParentFile() != null) dosya.getParentFile().mkdirs();
+                dosya.createNewFile();
+            } catch (IOException e) {
+                System.out.println("Dosya oluşturulamadı: " + e.getMessage());
+            }
+            return liste;
+        }
 
         try (BufferedReader reader = new BufferedReader(new FileReader(dosya))) {
             String satir;
             while ((satir = reader.readLine()) != null) {
-                if (!satir.trim().isEmpty()) {
+                if (satir.trim().isEmpty()) continue;
+                try {
                     liste.add(GunlukOnay.dosyadanOlustur(satir));
+                } catch (Exception e) {
+                    System.out.println("Bozuk günlük onay satırı atlandı: " + satir);
                 }
             }
         } catch (IOException e) {
@@ -39,6 +50,7 @@ public class GunlukOnayDosyaIslemleri {
         }
         return liste;
     }
+
 
     // 3. EKRANA YAZDIRMA
     public static void yazdir() {
