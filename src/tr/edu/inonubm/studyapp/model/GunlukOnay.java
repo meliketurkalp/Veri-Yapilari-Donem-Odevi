@@ -36,23 +36,28 @@ public class GunlukOnay {
         onayZamani = null;
     }
     // Nesneyi "onayId;kullaniciId;tarih;onaylandiMi;onayZamani" formatında satıra çevirir
+        private static final String BOS_DEGER = "__BOS__";
+
     public String dosyayaFormatla() {
-        String zamanStr = (onayZamani == null) ? "-" : onayZamani.toString();
+        String zamanStr = (onayZamani == null) ? BOS_DEGER : onayZamani.toString();
         return onayId + ";" + kullaniciId + ";" + tarih.toString() + ";" + onaylandiMi + ";" + zamanStr;
     }
 
-    // Dosyadan okunan satırdan tekrar GunlukOnay nesnesi üretir
     public static GunlukOnay dosyadanOlustur(String satir) {
-        String[] p = satir.split(";");
+        String[] p = satir.split(";", -1);
+        if (p.length < 5) {
+            throw new IllegalArgumentException("Eksik sütunlu satır: " + satir);
+        }
         GunlukOnay onay = new GunlukOnay(
-            Integer.parseInt(p[0]),
-            Integer.parseInt(p[1]),
-            LocalDate.parse(p[2])
+            Integer.parseInt(p[0].trim()),
+            Integer.parseInt(p[1].trim()),
+            LocalDate.parse(p[2].trim())
         );
-        onay.onaylandiMi = Boolean.parseBoolean(p[3]);
-        onay.onayZamani = p[4].equals("-") ? null : LocalDateTime.parse(p[4]);
+        onay.onaylandiMi = Boolean.parseBoolean(p[3].trim());
+        onay.onayZamani = p[4].equals(BOS_DEGER) ? null : LocalDateTime.parse(p[4].trim());
         return onay;
     }
+
 
     @Override
     public String toString() {
