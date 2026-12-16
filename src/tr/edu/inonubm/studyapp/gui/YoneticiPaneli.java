@@ -90,9 +90,9 @@ public class YoneticiPaneli extends JDialog {
 
         JPanel sag = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         sag.setOpaque(false);
-        JButton onceki = kucukButon("◀");
+        JButton onceki = kucukButon("<");
         onceki.addActionListener(e -> { haftaBasi = haftaBasi.minusWeeks(1); yenile(); });
-        JButton sonraki = kucukButon("▶");
+        JButton sonraki = kucukButon(">");
         sonraki.addActionListener(e -> { haftaBasi = haftaBasi.plusWeeks(1); yenile(); });
         lblHafta = new JLabel("", SwingConstants.CENTER);
         lblHafta.setFont(GirisEkrani.KALIN);
@@ -101,6 +101,11 @@ public class YoneticiPaneli extends JDialog {
         sag.add(onceki);
         sag.add(lblHafta);
         sag.add(sonraki);
+        JButton don = new JButton("ANA SAYFAYA DÖN");
+        GirisEkrani.butonStili(don, Color.WHITE, GirisEkrani.LACIVERT);
+        don.setPreferredSize(new Dimension(170, 30));
+        don.addActionListener(e -> dispose());
+        sag.add(don);
         p.add(sag, BorderLayout.EAST);
         return p;
     }
@@ -185,7 +190,7 @@ public class YoneticiPaneli extends JDialog {
         for (Sonuc s : ogrenciler) {
             // Tamamlanan süre: Diyar'ın HesaplamaMotoru haftalık çalışma kayıtları toplamı
             s.biten = Math.min(s.toplam, servisler.hesaplama().haftalikToplamDakika(s.id, haftaBasi));
-            s.yuzde = s.toplam == 0 ? 0 : s.biten * 100 / s.toplam;
+            s.yuzde = s.toplam == 0 ? 0 : (int) (s.biten * 100L / s.toplam);
         }
 
         birlestirmeSirala(ogrenciler);
