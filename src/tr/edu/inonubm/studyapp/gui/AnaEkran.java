@@ -9,9 +9,7 @@ import java.awt.GridLayout;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -32,6 +30,7 @@ import tr.edu.inonubm.studyapp.service.AramaSiralamaMotoru;
 import tr.edu.inonubm.studyapp.service.CalismaSirasiServisi;
 import tr.edu.inonubm.studyapp.service.PlanServisi;
 import tr.edu.inonubm.studyapp.service.UygulamaServisleri;
+import tr.edu.inonubm.studyapp.structure.KimlikIsimTablosu;
 import tr.edu.inonubm.studyapp.structure.CiftYonluBagliListe;
 
 /** Giriş sonrası açılan ana ekran: çalışma planlarını listeler, ekler, günceller, siler, arar, sıralar. */
@@ -63,7 +62,15 @@ public class AnaEkran extends JFrame {
         setTitle("METADS - Çalışma Planları");
         setSize(1050, 680);
         setLocationRelativeTo(null);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                int c = JOptionPane.showConfirmDialog(AnaEkran.this,
+                        "Uygulamadan çıkmak istediğinize emin misiniz?", "Çıkış", JOptionPane.YES_NO_OPTION);
+                if (c == JOptionPane.YES_OPTION) System.exit(0);
+            }
+        });
         getContentPane().setBackground(GirisEkrani.ARKAPLAN);
         getContentPane().setLayout(new BorderLayout());
 
@@ -99,8 +106,12 @@ public class AnaEkran extends JFrame {
         GirisEkrani.butonStili(btnCikis, Color.WHITE, GirisEkrani.LACIVERT);
         btnCikis.setPreferredSize(new Dimension(120, 34));
         btnCikis.addActionListener(e -> {
-            dispose();
-            GirisEkrani.main(new String[0]);
+            int c = JOptionPane.showConfirmDialog(this, "Çıkış yapmak istediğinize emin misiniz?",
+                    "Çıkış", JOptionPane.YES_NO_OPTION);
+            if (c == JOptionPane.YES_OPTION) {
+                dispose();
+                GirisEkrani.main(new String[0]);
+            }
         });
         sag.add(btnCikis);
         p.add(sag, BorderLayout.EAST);
@@ -143,7 +154,7 @@ public class AnaEkran extends JFrame {
         p.add(arama, BorderLayout.NORTH);
 
         // Tablo
-        String[] kolonlar = { "ID", "Kullanıcı ID", "Ders", "Konu", "Hedef (dk)", "Tarih", "Açıklama" };
+        String[] kolonlar = { "ID", "Kullanıcı", "Ders", "Konu", "Hedef (dk)", "Tarih", "Açıklama" };
         tabloModeli = new DefaultTableModel(kolonlar, 0) {
             @Override
             public boolean isCellEditable(int satir, int kolon) { return false; }
@@ -284,9 +295,12 @@ public class AnaEkran extends JFrame {
 
     private void tabloyuYenile() {
         tabloModeli.setRowCount(0);
+        // Plan sahibinin adı Merve'nin karma tablosundan (HashTable) bulunur
+        KimlikIsimTablosu adlar = UygulamaServisleri.getir().kullaniciIsimTablosu();
         for (CalismaPlani p : gorunenPlanlar()) {
+            String sahip = adlar.isimBul(p.getKullaniciId());
             tabloModeli.addRow(new Object[] {
-                p.getPlanId(), p.getKullaniciId(), p.getDersAdi(), p.getKonu(),
+                p.getPlanId(), sahip == null ? "?" : sahip, p.getDersAdi(), p.getKonu(),
                 p.getHedefSureDakika(), p.getPlanTarihi(), p.getAciklama()
             });
         }
@@ -297,9 +311,9 @@ public class AnaEkran extends JFrame {
             String ders = txtDers.getText().trim();
             String konu = txtKonu.getText().trim();
             String aciklama = txtAciklama.getText().trim();
-            int sure = Integer.parseInt(txtSure.getText().trim());
+            int sure = GirisDogrulama.sureOku(txtSure.getText());
             LocalDate tarih = LocalDate.parse(txtTarih.getText().trim());
-            alanlariKontrolEt(ders, konu, sure, aciklama);
+            alanlariKontrolEt(ders, konu, sure, aciklama, tarih, -1);
 
             CalismaPlani plan = new CalismaPlani(yeniPlanId(), kullaniciId, ders, konu, sure, tarih, aciklama);
             if (!planServisi.planEkle(plan)) {
@@ -310,8 +324,6 @@ public class AnaEkran extends JFrame {
             new GorevDurumDeposu().ayarla(plan.getPlanId(), "BEKLIYOR"); // eski kimlikten kalan durumu temizle
             formuTemizle();
             tabloyuYenile();
-        } catch (NumberFormatException ex) {
-            uyar("Hedef süre bir sayı olmalıdır (örn. 45).");
         } catch (DateTimeParseException ex) {
             uyar("Tarih yyyy-aa-gg biçiminde olmalıdır (örn. 2026-12-20).");
         } catch (IllegalArgumentException ex) {
@@ -329,16 +341,18 @@ public class AnaEkran extends JFrame {
             String ders = txtDers.getText().trim();
             String konu = txtKonu.getText().trim();
             String aciklama = txtAciklama.getText().trim();
-            int sure = Integer.parseInt(txtSure.getText().trim());
+            int sure = GirisDogrulama.sureOku(txtSure.getText());
             LocalDate tarih = LocalDate.parse(txtTarih.getText().trim());
-            alanlariKontrolEt(ders, konu, sure, aciklama);
+            CalismaPlani mevcut = planlar.planAra(id);
+            if (mevcut != null && mevcut.getPlanTarihi().isBefore(LocalDate.now())) {
+                throw new IllegalArgumentException("Geçmiş tarihli bir plan değiştirilemez.");
+            }
+            alanlariKontrolEt(ders, konu, sure, aciklama, tarih, id);
 
             if (planServisi.planGuncelle(id, ders, konu, sure, tarih, aciklama)) {
                 tabloyuYenile();
                 JOptionPane.showMessageDialog(this, "Plan güncellendi.");
             }
-        } catch (NumberFormatException ex) {
-            uyar("Hedef süre bir sayı olmalıdır (örn. 45).");
         } catch (DateTimeParseException ex) {
             uyar("Tarih yyyy-aa-gg biçiminde olmalıdır (örn. 2026-12-20).");
         } catch (IllegalArgumentException ex) {
@@ -350,6 +364,11 @@ public class AnaEkran extends JFrame {
         Integer id = seciliPlanId();
         if (id == null) {
             uyar("Önce tablodan bir plan seçin.");
+            return;
+        }
+        CalismaPlani silinecek = planlar.planAra(id);
+        if (silinecek != null && silinecek.getPlanTarihi().isBefore(LocalDate.now())) {
+            uyar("Geçmiş tarihli bir plan silinemez.");
             return;
         }
         int onay = JOptionPane.showConfirmDialog(this, "Seçili plan silinsin mi?", "Silme onayı",
@@ -380,22 +399,27 @@ public class AnaEkran extends JFrame {
     /** Kullanıcının görebildiği planlarla takvimi açar (yönetici hepsini, öğrenci kendisininkini). */
     private void takvimiAc() {
         List<CalismaPlani> gorunen = new ArrayList<>();
+        GorevDurumDeposu durumlar = new GorevDurumDeposu();
         for (CalismaPlani p : planlar.listele()) {
+            // Yarına aktarılan görevin eski kaydı takvimde tekrar görünmez (sade görünüm)
+            if (durumlar.al(p.getPlanId()).equals("ERTELENDI")) continue;
             if (yonetici || p.getKullaniciId() == kullaniciId) gorunen.add(p);
         }
-        new TakvimEkrani(gorunen, yonetici ? kullaniciAdlari() : null).setVisible(true);
+        new TakvimEkrani(gorunen, yonetici ? UygulamaServisleri.getir().kullaniciIsimTablosu() : null).setVisible(true);
     }
 
     // ---------- YARDIMCI METOTLAR ----------
 
-    /** Dosya formatını (;) bozacak ya da geçersiz girişleri önceden yakalar. */
-    private void alanlariKontrolEt(String ders, String konu, int sure, String aciklama) {
-        if (ders.isEmpty()) throw new IllegalArgumentException("Ders adı boş bırakılamaz.");
-        if (konu.isEmpty()) throw new IllegalArgumentException("Konu boş bırakılamaz.");
-        if (sure <= 0) throw new IllegalArgumentException("Hedef süre sıfırdan büyük olmalıdır.");
-        if (ders.contains(";") || konu.contains(";") || aciklama.contains(";")) {
-            throw new IllegalArgumentException("Alanlarda ';' karakteri kullanılamaz.");
-        }
+    /** Metin, süre ve tarih kontrolleri: görünmez karakter, uzunluk, geçmiş tarih ve 24 saat sınırı. */
+    private void alanlariKontrolEt(String ders, String konu, int sure, String aciklama,
+                                   LocalDate tarih, int haricPlanId) {
+        GirisDogrulama.metin("Ders adı", ders, GirisDogrulama.MAX_DERS, true);
+        GirisDogrulama.metin("Konu", konu, GirisDogrulama.MAX_KONU, true);
+        GirisDogrulama.metin("Açıklama", aciklama, GirisDogrulama.MAX_ACIKLAMA, false);
+        GirisDogrulama.tarih(tarih);
+        int mevcut = GirisDogrulama.gunlukToplam(planlar.listele(), kullaniciId, tarih, haricPlanId,
+                new GorevDurumDeposu());
+        GirisDogrulama.sure(sure, mevcut);
     }
 
     private int yeniPlanId() {
@@ -443,15 +467,6 @@ public class AnaEkran extends JFrame {
                 JOptionPane.INFORMATION_MESSAGE);
     }
     
-
-    /** Kullanıcı ID (satır numarası) -> kullanıcı adı haritası. Yönetici takviminde isim göstermek için. */
-    private static Map<Integer, String> kullaniciAdlari() {
-        Map<Integer, String> m = new HashMap<>();
-        for (Kullanici k : UygulamaServisleri.getir().kullanicilar().listele()) {
-            m.put(k.getKullaniciId(), k.getKullaniciAdi());
-        }
-        return m;
-    }
 
     private void uyar(String mesaj) {
         JOptionPane.showMessageDialog(this, mesaj, "Uyarı", JOptionPane.WARNING_MESSAGE);
