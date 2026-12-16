@@ -11,10 +11,29 @@ public class GunlukOnay {
     LocalDateTime onayZamani;
 
     public GunlukOnay(int onayId, int kullaniciId, LocalDate tarih) {
+        if (onayId <= 0 || kullaniciId <= 0 || tarih == null) {
+            throw new IllegalArgumentException("Onay kimliği, kullanıcı kimliği ve tarih gerekli.");
+        }
         this.onayId = onayId;
         this.kullaniciId = kullaniciId;
         this.tarih = tarih;
         this.onaylandiMi = false;
+    }
+
+    public int getOnayId() { return onayId; }
+    public int getKullaniciId() { return kullaniciId; }
+    public LocalDate getTarih() { return tarih; }
+    public boolean isOnaylandiMi() { return onaylandiMi; }
+    public LocalDateTime getOnayZamani() { return onayZamani; }
+
+    public void onayla() {
+        onaylandiMi = true;
+        onayZamani = LocalDateTime.now();
+    }
+
+    public void onayiKaldir() {
+        onaylandiMi = false;
+        onayZamani = null;
     }
     // Nesneyi "onayId;kullaniciId;tarih;onaylandiMi;onayZamani" formatında satıra çevirir
     public String dosyayaFormatla() {
