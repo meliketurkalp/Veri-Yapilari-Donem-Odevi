@@ -46,9 +46,18 @@ METADS; kullanıcıların ders ve konu bazlı çalışma planları oluşturması
 * `planAra(planId)`, ortak listedeki planı `IkiliAramaAgaci` üzerinden bulur. Listeye ekleme, dosyadan yükleme ve silme sırasında indeks güncellenir. Arama maliyeti ağaç yüksekliği kadardır.
 * İlk hafta plan kimliğine göre doğrusal arama ayrı bir örnekte denendi. [İlk hafta kodu](https://github.com/meliketurkalp/Veri-Yapilari-Donem-Odevi/commit/c1bc1058affeb5dc34a25a45c07ea7bd8f3d4601)
 
-### Berfin — Swing Arayüz Ön Çalışması
-* `GirisEkrani.java` ve `KayıtEkrani.java`: Java Swing tabanlı temel giriş ve kayıt ekranı bileşenleri oluşturuldu.
-* *Sıradaki adım:* Panelleri ortak paket yapısına taşıyıp servis katmanına bağlamak; arama/sıralama motorunu eklemek.
+### Berfin — Swing Arayüz ve Arama/Sıralama
+
+- **GirisEkrani, KayitEkrani:** Giriş ve kayıt ekranları, `KullaniciServisi` üzerinden çalışır. Kayıtta ad, soyad, bölüm ve sınıf alınır. Şifreler özetlenerek saklanır.
+- **AnaEkran:** Çalışma planlarını listeler, ekler, günceller ve siler (`PlanServisi`). Ders/konu araması, tarihe ve süreye göre sıralama, "Sıradaki Görev" (`GorevKuyrugu`), takvim ve mesajlar bu ekrandan açılır. Yönetici plan eklemez/silmez, sadece görüntüler.
+- **TakvimEkrani:** Aylık takvim, güne tıklayınca gün detayı. Yönetici görünümünde plan sahibinin adı da görünür.
+- **OgrenciPaneli:** Solda takvim, ortada günün görevleri. Görevler ✔ (tamamlandı), ○ (bekliyor), ✘ (geçmişte yapılmadı), ➜ (yarına aktarıldı) işaretleriyle gösterilir. Günlük ilerleme çubuğu `HesaplamaMotoru`'ndan gelir. Yapılmayan görev yarına aktarılabilir, silinen görev `GeriAlYigini` ile geri alınabilir. Geçmiş günler değiştirilemez.
+- **YoneticiPaneli:** Öğrencileri haftalık başarı yüzdesine göre sıralar (kendi yazdığımız birleştirme sıralaması, O(n log n)), tebrik mesajı gönderir ve kullanıcı siler.
+- **AramaSiralamaMotoru:** Doğrusal arama O(n), kararlı insertion sort (tarih ve süreye göre).
+- **CalismaPlanlamaMotoru:** Planlardan çalışma sırası önerir. Önce tarih, aynı gün içinde uzun plan öne alınır.
+- **UygulamaServisleri:** Arayüzün tüm servis ve listelere eriştiği ortak merkez. İlk açılışta eski `kullanicilar.txt` hesaplarını yeni sisteme aktarır.
+- **MesajDeposu, GorevDurumDeposu:** Tebrik mesajlarını ve ertelenen görevleri dosyada tutar.
+- Veriler `data/` klasöründeki metin dosyalarında tutulur (planlar, kullanıcılar, çalışma kayıtları, günlük onaylar, mesajlar).
 
 ### Merve — Karma Tablo (Hash Table) Denemesi
 * `HashTable.java`, `Node.java` ve `KarmaTabloDenemesi.java`: Temel karma tablo yapısı ve düğüm denemesi eklendi.
@@ -57,7 +66,8 @@ METADS; kullanıcıların ders ve konu bazlı çalışma planları oluşturması
 ## Çalıştırma Adımları
 1. Depoyu bilgisayarınıza klonlayın ve projeyi Eclipse IDE üzerinden içe aktarın (**File > Import > Existing Projects into Workspace**).
 2. Projenin JDK sürümünü (Java 17/21) kontrol edin.
-3. Mevcut aşamadaki testleri çalıştırmak için `src/tr/edu/inonubm/studyapp/METADS_Plan.java` (veya `deneme.AramaDenemesi`, `deneme.KarmaTabloDenemesi` ve `model.Main` örneklerine) sağ tıklayıp **Run As > Java Application** seçeneğini kullanın.
+3. Uygulamayı başlatmak için src/tr/edu/inonubm/studyapp/gui/GirisEkrani.java dosyasına sağ tıklayıp Run As > Java Application seçin. Uygulama proje kök klasöründen çalıştırılmalıdır (data/ klasörü orada oluşur).
+4. Mevcut aşamadaki testleri çalıştırmak için `src/tr/edu/inonubm/studyapp/METADS_Plan.java` (veya `deneme.AramaDenemesi`, `deneme.KarmaTabloDenemesi` ve `model.Main` örneklerine) sağ tıklayıp **Run As > Java Application** seçeneğini kullanın.
 
 ## Yararlanılan Kaynaklar
 * Veri Yapıları ders notları, laboratuvar föyleri ve *C & Java ile Veri Yapılarına Giriş* (Olcay Taner Yıldız).
