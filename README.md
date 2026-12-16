@@ -62,7 +62,7 @@ METADS; kullanıcıların ders ve konu bazlı çalışma planları oluşturması
 - **MesajDeposu, GorevDurumDeposu:** Tebrik mesajlarını ve ertelenen görevleri dosyada tutar.
 - Veriler `data/` klasöründeki metin dosyalarında tutulur (planlar, kullanıcılar, çalışma kayıtları, günlük onaylar, mesajlar).
 
-### Merve — Karma Tablo (Hash Table) Denemesi
+### Merve — Karma Tablo (Hash Table) 
 ## Dosya İşlemleri (Veri Kalıcılığı) ve Hash Tablosu Entegrasyonu
 
 Projede kullanılan veri yapıları (Hash Tablosu ve Çift Yönlü Bağlı Liste) ile model nesnelerinin program kapandıktan sonra kaybolmaması için **Java File I/O (`BufferedReader` / `BufferedWriter`)** tabanlı kalıcı depolama altyapısı oluşturulmuştur.
