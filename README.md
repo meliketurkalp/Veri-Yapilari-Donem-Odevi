@@ -63,11 +63,11 @@ METADS; kullanıcıların ders ve konu bazlı çalışma planları oluşturması
 - Veriler `data/` klasöründeki metin dosyalarında tutulur (planlar, kullanıcılar, çalışma kayıtları, günlük onaylar, mesajlar).
 
 ### Merve — Karma Tablo (Hash Table) 
-## Dosya İşlemleri (Veri Kalıcılığı) ve Hash Tablosu Entegrasyonu
+#### Dosya İşlemleri (Veri Kalıcılığı) ve Hash Tablosu Entegrasyonu
 
 Projede kullanılan veri yapıları (Hash Tablosu ve Çift Yönlü Bağlı Liste) ile model nesnelerinin program kapandıktan sonra kaybolmaması için **Java File I/O (`BufferedReader` / `BufferedWriter`)** tabanlı kalıcı depolama altyapısı oluşturulmuştur.
 
-### Genel Mimari ve Teknik Özellikler
+#### Genel Mimari ve Teknik Özellikler
 * **Tampon Bellekli Okuma/Yazma:** Disk erişim maliyetini azaltmak ve satır bazlı işlem (`readLine()`, `newLine()`) yapabilmek için standart `FileReader` ve `FileWriter` sınıfları `BufferedReader` ve `BufferedWriter` ile sarmalanmıştır.
 * **Otomatik Dizin Yönetimi:** Kayıt dosyalarının bulunduğu `data/` klasörünün eksik olması durumunda `FileNotFoundException` hatasını önlemek için `dosya.getParentFile().mkdirs()` kontrolü eklenmiştir.
 * **Veri Formatı:** Tüm kayıtlar `.txt` dosyalarında noktalı virgül (`;`) ayıracı ile yapılandırılmış satırlar halinde tutulmaktadır.
@@ -75,7 +75,7 @@ Projede kullanılan veri yapıları (Hash Tablosu ve Çift Yönlü Bağlı Liste
 
 ---
 
-### Modül Bazlı Yapılan Geliştirmeler
+#### Modül Bazlı Yapılan Geliştirmeler
 
 #### 1. Hash Tablosu Modülü (`HashTable.java`, `Node.java`, `Main.java`)
 * **Yapı ve Çakışma Çözümü:** Sabit `10` boyutlu (`size = 10`) dizi üzerinde, çakışmaları (collision) önlemek için **Separate Chaining (Ayrık Zincirleme - Tek Yönlü Bağlı Liste)** yöntemi uygulanmıştır.
@@ -94,7 +94,7 @@ Mevcut model sınıflarının değişken yapıları korunarak her sınıfa nesne
 
 ---
 
-### Veri Dosyaları Yapısı (`data/`)
+#### Veri Dosyaları Yapısı (`data/`)
 ```text
 data/
 ├── hash_kayitlari.txt      # Hash Tablosu öğrenci numarası ve isim kayıtları (okulNo;isim)
