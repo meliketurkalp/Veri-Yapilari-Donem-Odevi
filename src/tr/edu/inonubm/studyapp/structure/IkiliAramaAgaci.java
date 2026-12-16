@@ -3,70 +3,123 @@ package tr.edu.inonubm.studyapp.structure;
 import java.util.Objects;
 import tr.edu.inonubm.studyapp.model.CalismaPlani;
 
-/** Değişmeyen plan kimliğine göre arama yapan ikili ağaç. */
+/** Değişmeyen plan kimliğine göre arama yapan AVL ağacı. */
 public class IkiliAramaAgaci {
     private AgacDugumu kok;
 
     public void ekle(CalismaPlani plan) {
         Objects.requireNonNull(plan, "Plan boş olamaz");
-        AgacDugumu yeni = new AgacDugumu(plan);
-        AgacDugumu ebeveyn = null;
-        AgacDugumu dugum = kok;
-        while (dugum != null) {
-            ebeveyn = dugum;
-            // Eski veride eşit kimlik varsa önce eklenen önce bulunur.
-            dugum = plan.getPlanId() < dugum.plan.getPlanId() ? dugum.sol : dugum.sag;
+        kok = ekle(kok, plan);
+    }
+
+    private AgacDugumu ekle(AgacDugumu dugum, CalismaPlani plan) {
+        if (dugum == null) {
+            return new AgacDugumu(plan);
         }
-        if (ebeveyn == null) {
-            kok = yeni;
-        } else if (plan.getPlanId() < ebeveyn.plan.getPlanId()) {
-            ebeveyn.sol = yeni;
+        if (plan.getPlanId() < dugum.plan.getPlanId()) {
+            dugum.sol = ekle(dugum.sol, plan);
         } else {
-            ebeveyn.sag = yeni;
+            dugum.sag = ekle(dugum.sag, plan);
         }
+        return dengele(dugum);
     }
 
     public CalismaPlani ara(int planId) {
+        AgacDugumu bulunan = ilkDugum(planId);
+        return bulunan == null ? null : bulunan.plan;
+    }
+
+    private AgacDugumu ilkDugum(int planId) {
         AgacDugumu dugum = kok;
+        AgacDugumu bulunan = null;
         while (dugum != null) {
             int kimlik = dugum.plan.getPlanId();
             if (planId == kimlik) {
-                return dugum.plan;
+                // Dönüşlerden sonra eski verideki eşit kimliklerin ilki solda kalabilir.
+                bulunan = dugum;
             }
-            dugum = planId < kimlik ? dugum.sol : dugum.sag;
+            dugum = planId <= kimlik ? dugum.sol : dugum.sag;
         }
-        return null;
+        return bulunan;
     }
 
     public boolean sil(int planId) {
-        AgacDugumu ebeveyn = null;
-        AgacDugumu dugum = kok;
-        while (dugum != null && dugum.plan.getPlanId() != planId) {
-            ebeveyn = dugum;
-            dugum = planId < dugum.plan.getPlanId() ? dugum.sol : dugum.sag;
-        }
-        if (dugum == null) {
+        AgacDugumu hedef = ilkDugum(planId);
+        if (hedef == null) {
             return false;
         }
-        if (dugum.sol != null && dugum.sag != null) {
-            // İki çocuk varsa sağ alt ağaçtaki en küçük plan onun yerini alır.
-            AgacDugumu hedef = dugum;
-            ebeveyn = dugum;
-            dugum = dugum.sag;
-            while (dugum.sol != null) {
-                ebeveyn = dugum;
-                dugum = dugum.sol;
-            }
-            hedef.plan = dugum.plan;
-        }
-        AgacDugumu cocuk = dugum.sol != null ? dugum.sol : dugum.sag;
-        if (ebeveyn == null) {
-            kok = cocuk;
-        } else if (ebeveyn.sol == dugum) {
-            ebeveyn.sol = cocuk;
-        } else {
-            ebeveyn.sag = cocuk;
-        }
+        kok = sil(kok, hedef);
         return true;
+    }
+
+    private AgacDugumu sil(AgacDugumu dugum, AgacDugumu hedef) {
+        if (dugum == hedef) {
+            if (dugum.sol == null) {
+                return dugum.sag;
+            }
+            if (dugum.sag == null) {
+                return dugum.sol;
+            }
+            // İki çocuk varsa sağ alt ağacın en küçük planını buraya taşı.
+            AgacDugumu ardil = dugum.sag;
+            while (ardil.sol != null) {
+                ardil = ardil.sol;
+            }
+            dugum.plan = ardil.plan;
+            dugum.sag = sil(dugum.sag, ardil);
+        } else if (hedef.plan.getPlanId() <= dugum.plan.getPlanId()) {
+            dugum.sol = sil(dugum.sol, hedef);
+        } else {
+            dugum.sag = sil(dugum.sag, hedef);
+        }
+        return dengele(dugum);
+    }
+
+    private int yukseklik(AgacDugumu dugum) {
+        return dugum == null ? 0 : dugum.yukseklik;
+    }
+
+    private void guncelle(AgacDugumu dugum) {
+        dugum.yukseklik = 1 + Math.max(yukseklik(dugum.sol), yukseklik(dugum.sag));
+    }
+
+    private int dengeFarki(AgacDugumu dugum) {
+        return yukseklik(dugum.sol) - yukseklik(dugum.sag);
+    }
+
+    private AgacDugumu dengele(AgacDugumu dugum) {
+        guncelle(dugum);
+        int fark = dengeFarki(dugum);
+        if (fark > 1) {
+            if (dengeFarki(dugum.sol) < 0) {
+                dugum.sol = solaDondur(dugum.sol);
+            }
+            return sagaDondur(dugum);
+        }
+        if (fark < -1) {
+            if (dengeFarki(dugum.sag) > 0) {
+                dugum.sag = sagaDondur(dugum.sag);
+            }
+            return solaDondur(dugum);
+        }
+        return dugum;
+    }
+
+    private AgacDugumu solaDondur(AgacDugumu eski) {
+        AgacDugumu yeni = eski.sag;
+        eski.sag = yeni.sol;
+        yeni.sol = eski;
+        guncelle(eski);
+        guncelle(yeni);
+        return yeni;
+    }
+
+    private AgacDugumu sagaDondur(AgacDugumu eski) {
+        AgacDugumu yeni = eski.sol;
+        eski.sol = yeni.sag;
+        yeni.sag = eski;
+        guncelle(eski);
+        guncelle(yeni);
+        return yeni;
     }
 }

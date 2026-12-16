@@ -46,7 +46,7 @@ METADS; kullanıcıların ders ve konu bazlı çalışma planları oluşturması
 ### Ahmet — Görev kuyruğu ve plan kimliğiyle arama
 * `GorevKuyrugu`, çalışma planlarını eklenme sırasıyla tutar. `siradaki()` ilk planı gösterir, `cikar()` ilk planı çıkarır. Kuyruk boşken ikisi de `null` döner.
 * `CalismaSirasiServisi`, ortak listedeki kullanıcı planlarını kimlikle sıraya alır. Örneğin 2 ve ardından 1 seçilirse önce plan 2 gösterilir. Plana bakmak sırayı korur, sıradan çıkarmak bir sonraki plana geçirir. Ortak listeden silinen planlar atlanır.
-* `planAra(planId)`, ortak listedeki planı `IkiliAramaAgaci` üzerinden bulur. Listeye ekleme, dosyadan yükleme ve silme sırasında indeks güncellenir. Arama maliyeti ağaç yüksekliği kadardır.
+* `planAra(planId)`, ortak listedeki planı `IkiliAramaAgaci` üzerinden bulur. Listeye ekleme, dosyadan yükleme ve silme sırasında indeks güncellenir. AVL dönüşleri ağacı dengede tutar. Plan kimlikleri sıralı gelse bile indekste arama, ekleme ve silme O(log n) sürer. Bağlı listede silinecek düğümü bulmak ise O(n) sürebilir.
 * İlk hafta plan kimliğine göre doğrusal arama ayrı bir örnekte denendi. [İlk hafta kodu](https://github.com/meliketurkalp/Veri-Yapilari-Donem-Odevi/commit/c1bc1058affeb5dc34a25a45c07ea7bd8f3d4601)
 
 ### Berfin — Swing Arayüz ve Arama/Sıralama

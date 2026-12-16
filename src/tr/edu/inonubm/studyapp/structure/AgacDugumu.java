@@ -7,6 +7,7 @@ final class AgacDugumu {
     CalismaPlani plan;
     AgacDugumu sol;
     AgacDugumu sag;
+    int yukseklik = 1;
 
     AgacDugumu(CalismaPlani plan) {
         this.plan = plan;
