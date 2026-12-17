@@ -101,7 +101,7 @@ public class HashTable {
             System.out.println("Dosyaya yazma hatası: "+e.getMessage()) ;
         }
     }
-       void dosyadanYukle() {
+     public void dosyadanYukle() {
         File dosya = new File(DOSYA_YOLU);
         if (!dosya.exists()) {
             try {
