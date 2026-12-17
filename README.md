@@ -52,15 +52,22 @@ METADS; kullanıcıların ders ve konu bazlı çalışma planları oluşturması
 ### Berfin — Swing Arayüz ve Arama/Sıralama
 
 - **GirisEkrani, KayitEkrani:** Giriş ve kayıt ekranları, `KullaniciServisi` üzerinden çalışır. Kayıtta ad, soyad, bölüm ve sınıf alınır. Şifreler özetlenerek saklanır.
-- **AnaEkran:** Çalışma planlarını listeler, ekler, günceller ve siler (`PlanServisi`). Ders/konu araması, tarihe ve süreye göre sıralama, "Sıradaki Görev" (`GorevKuyrugu`), takvim ve mesajlar bu ekrandan açılır. Yönetici plan eklemez/silmez, sadece görüntüler.
+- **GirisDogrulama, SifreSifirlaEkrani:** Giriş alanlarının kontrolü ve şifre sıfırlama.
+- **AnaEkran:** Giriş sonrası açılan ana ekrandır. Çalışma planlarını tabloda listeler. Öğrenci kendi planlarını görür; plan ekler, günceller ve siler (`PlanServisi`). Geçmiş tarihli planlar değiştirilemez ve silinemez, ertelenen görevin kendisi güncellenemez.
+  - Ders/konu araması, tarihe ve hedef süreye göre sıralama yapılır (`AramaSiralamaMotoru`).
+  - "Durum" sütunu görevleri Tamamlandı, Ertelendi, Yapılmadı veya Bekliyor olarak renklerle gösterir. Durum filtresi ve özet sayılar bulunur. Ertelenen görevin kopyasında kaynak görevin numarası yazar.
+  - "Sıradaki Görev" çalışılacak görevi önerir (`CalismaSirasiServisi`, `GorevKuyrugu`).
+  - Öğrenci buradan takvimi, öğrenci panelini ve mesajlarını açar.
+  - Yönetici tüm öğrencilerin planlarını görür, plan ekleyemez veya silemez. Buradan yönetici panelini ve takvimi açar.
 - **TakvimEkrani:** Aylık takvim, güne tıklayınca gün detayı. Yönetici görünümünde plan sahibinin adı da görünür.
-- **OgrenciPaneli:** Solda takvim, ortada günün görevleri. Görevler ✔ (tamamlandı), ○ (bekliyor), ✘ (geçmişte yapılmadı), ➜ (yarına aktarıldı) işaretleriyle gösterilir. Günlük ilerleme çubuğu `HesaplamaMotoru`'ndan gelir. Yapılmayan görev yarına aktarılabilir, silinen görev `GeriAlYigini` ile geri alınabilir. Geçmiş günler değiştirilemez.
-- **YoneticiPaneli:** Öğrencileri haftalık başarı yüzdesine göre sıralar (kendi yazdığımız birleştirme sıralaması, O(n log n)), tebrik mesajı gönderir ve kullanıcı siler.
+- **OgrenciPaneli:** Solda takvim, ortada günün görevleri. Görevler ✔ (tamamlandı), ○ (bekliyor), ✘ (geçmişte yapılmadı), ➜ (ertelendi) işaretleriyle gösterilir. Günlük ilerleme çubuğu `HesaplamaMotoru`'ndan gelen süreyle hesaplanır. Yapılmayan görev yarına ertelenebilir, silinen görev `GeriAlYigini` ile geri alınabilir. Geçmiş günler değiştirilemez.
+- **Erteleme:** Yarına açılan kopyada kaynak görevin numarası gösterilir. Ertelenen görev günün yüzdesini düşürür. Kopya silinirse kaynak yeniden bekliyor olur.
+- **YoneticiPaneli:** Öğrencileri haftalık başarı yüzdesine göre sıralar (kendi yazdığımız birleştirme sıralaması, O(n log n)). Haftalık tamamlanan, ertelenen ve yapılmayan görev sayılarını gösterir. Tebrik mesajı gönderir ve kullanıcı siler.
 - **AramaSiralamaMotoru:** Doğrusal arama O(n), kararlı insertion sort (tarih ve süreye göre).
 - **CalismaPlanlamaMotoru:** Planlardan çalışma sırası önerir. Önce tarih, aynı gün içinde uzun plan öne alınır.
 - **UygulamaServisleri:** Arayüzün tüm servis ve listelere eriştiği ortak merkez. İlk açılışta eski `kullanicilar.txt` hesaplarını yeni sisteme aktarır.
-- **MesajDeposu, GorevDurumDeposu:** Tebrik mesajlarını ve ertelenen görevleri dosyada tutar.
-- Veriler `data/` klasöründeki metin dosyalarında tutulur (planlar, kullanıcılar, çalışma kayıtları, günlük onaylar, mesajlar).
+- **MesajDeposu, GorevDurumDeposu:** Tebrik mesajlarını ve görev durumlarını dosyada tutar.
+- Veriler `data/` klasöründeki metin dosyalarında tutulur (planlar, kullanıcılar, çalışma kayıtları, günlük onaylar, mesajlar, görev durumları).
 
 ### Merve — Karma Tablo (Hash Table) 
 #### Dosya İşlemleri (Veri Kalıcılığı) ve Hash Tablosu Entegrasyonu
