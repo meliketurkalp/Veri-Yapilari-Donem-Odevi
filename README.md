@@ -97,19 +97,9 @@ Mevcut model sınıflarının değişken yapıları korunarak her sınıfa nesne
 #### Veri Dosyaları Yapısı (`data/`)
 ```text
 data/
-├── hash_kayitlari.txt      # Hash Tablosu öğrenci numarası ve isim kayıtları (okulNo;isim)
+├── hash_kayitlari.txt      # Hash Tablosu öğrenci numarası ve isim kayıtları (kullaniciId;KullaniciAdi)
 ├── kullanicilar.txt        # Sistem kullanıcı kayıtları
 ├── calisma_planlari.txt    # Çift yönlü bağlı listede tutulan çalışma planları
 ├── calisma_kayitlari.txt   # Tamamlanan çalışma süresi ve oturum kayıtları
 └── gunluk_onaylar.txt      # Günlük onay durumları ve zaman bilgileri
 
-
-## Çalıştırma Adımları
-1. Depoyu bilgisayarınıza klonlayın ve projeyi Eclipse IDE üzerinden içe aktarın (**File > Import > Existing Projects into Workspace**).
-2. Projenin JDK sürümünü (Java 17/21) kontrol edin.
-3. Uygulamayı başlatmak için src/tr/edu/inonubm/studyapp/gui/GirisEkrani.java dosyasına sağ tıklayıp Run As > Java Application seçin. Uygulama proje kök klasöründen çalıştırılmalıdır (data/ klasörü orada oluşur).
-4. Mevcut aşamadaki testleri çalıştırmak için `src/tr/edu/inonubm/studyapp/METADS_Plan.java` (veya `deneme.AramaDenemesi`, `deneme.KarmaTabloDenemesi` ve `model.Main` örneklerine) sağ tıklayıp **Run As > Java Application** seçeneğini kullanın.
-
-## Yararlanılan Kaynaklar
-* Veri Yapıları ders notları, laboratuvar föyleri ve *C & Java ile Veri Yapılarına Giriş* (Olcay Taner Yıldız).
-* Proje planlama, Java doğrulama/veri yapısı kavramlarını pekiştirme, hata ayıklama ve README dokümantasyonunu düzenleme süreçlerinde yapay zekâ araçlarından (ChatGPT, Gemini) öğrenme ve rehberlik amaçlı yararlanılmış; kodlar anlaşılarak ve test edilerek projeye dahil edilmiştir.
