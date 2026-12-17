@@ -43,7 +43,7 @@ public final class UygulamaServisleri {
     }
 
     private final CiftYonluBagliListe<Kullanici> kullanicilar = new CiftYonluBagliListe<>();
-    private final CiftYonluBagliListe<CalismaPlani> planlar = new CiftYonluBagliListe<>();
+    private final CiftYonluBagliListe<CalismaPlani> planlar = new CiftYonluBagliListe<>("data/calisma_planlari.txt");
     private final CiftYonluBagliListe<CalismaKaydi> kayitlar = new CiftYonluBagliListe<>();
     private final CiftYonluBagliListe<GunlukOnay> onaylar = new CiftYonluBagliListe<>();
 

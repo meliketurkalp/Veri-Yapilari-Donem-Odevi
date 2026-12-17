@@ -1,9 +1,10 @@
 package tr.edu.inonubm.studyapp.structure;
 
 import java.io.*;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import tr.edu.inonubm.studyapp.model.CalismaPlani;
 
 /**
@@ -18,9 +19,15 @@ public class CiftYonluBagliListe<T> {
     private Dugum<T> son;
     private int boyut;
     private final IkiliAramaAgaci planIndeksi = new IkiliAramaAgaci();
-    private static final String DOSYA_YOLU = "data/calisma_planlari.txt";
+
+    private final String dosyaYolu;
 
     public CiftYonluBagliListe() {
+        this(null);
+    }
+
+    public CiftYonluBagliListe(String dosyaYolu) {
+        this.dosyaYolu = dosyaYolu;
         this.bas = null;
         this.son = null;
         this.boyut = 0;
@@ -146,47 +153,50 @@ public class CiftYonluBagliListe<T> {
         return boyut == 0;
     }
     
-    //private static final String DOSYA_YOLU = "data/calisma_planlari.txt";
 
-    // Bağlı listedeki tüm planları dosyaya yazar
     public void dosyayaKaydet() {
-        File dosya = new File(DOSYA_YOLU);
-        if (dosya.getParentFile() != null) dosya.getParentFile().mkdirs();
-
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(dosya, false))) {
-            Dugum<T> gecici = bas;
-            while (gecici != null) {
-                if (gecici.getVeri() instanceof CalismaPlani) {
-                    writer.write(((CalismaPlani) gecici.getVeri()).dosyayaFormatla());
-                    writer.newLine();
+        if (dosyaYolu == null) return;
+        Path dosya = Paths.get(dosyaYolu);
+        try {
+            if (dosya.getParent() != null) Files.createDirectories(dosya.getParent());
+            try (BufferedWriter writer = Files.newBufferedWriter(dosya, StandardCharsets.UTF_8)) {
+                Dugum<T> gecici = bas;
+                while (gecici != null) {
+                    if (gecici.getVeri() instanceof CalismaPlani) {
+                        writer.write(((CalismaPlani) gecici.getVeri()).dosyayaFormatla());
+                        writer.newLine();
+                    }
+                    gecici = gecici.getSonraki();
                 }
-                gecici = gecici.getSonraki();
             }
         } catch (IOException e) {
             System.out.println("Plan dosyası yazma hatası: " + e.getMessage());
         }
     }
 
-    // Dosyadaki planları okuyup bağlı listeye yükler
-       @SuppressWarnings("unchecked")
+    @SuppressWarnings("unchecked")
     public void dosyadanYukle() {
-        File dosya = new File(DOSYA_YOLU);
-        if (!dosya.exists()) {
+        if (dosyaYolu == null) return;
+        Path dosya = Paths.get(dosyaYolu);
+        if (!Files.exists(dosya)) {
             try {
-                if (dosya.getParentFile() != null) dosya.getParentFile().mkdirs();
-                dosya.createNewFile();
+                if (dosya.getParent() != null) Files.createDirectories(dosya.getParent());
+                Files.createFile(dosya);
             } catch (IOException e) {
                 System.out.println("Plan dosyası oluşturulamadı: " + e.getMessage());
             }
             return;
         }
-
-        try (BufferedReader reader = new BufferedReader(new FileReader(dosya))) {
+        try (BufferedReader reader = Files.newBufferedReader(dosya, StandardCharsets.UTF_8)) {
             String satir;
             while ((satir = reader.readLine()) != null) {
                 if (satir.trim().isEmpty()) continue;
                 try {
                     CalismaPlani plan = CalismaPlani.dosyadanOlustur(satir);
+                    if (planAra(plan.getPlanId()) != null) {
+                        System.out.println("Tekrarlanan plan kimliği atlandı: " + satir);
+                        continue;
+                    }
                     ekle((T) plan);
                 } catch (Exception e) {
                     System.out.println("Bozuk plan satırı atlandı: " + satir);
@@ -196,7 +206,6 @@ public class CiftYonluBagliListe<T> {
             System.out.println("Plan dosyası okuma hatası: " + e.getMessage());
         }
     }
-
 
     // Plan ID'ye göre arama
     public CalismaPlani planAra(int planId) {

@@ -35,6 +35,7 @@ public class PlanServisi {
             return false;
         }
         anaPlanListesi.ekle(yeniPlan);
+        anaPlanListesi.dosyayaKaydet();
         return true;
     }
 

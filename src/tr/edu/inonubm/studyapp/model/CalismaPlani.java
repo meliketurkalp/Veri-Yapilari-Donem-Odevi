@@ -30,9 +30,9 @@ public class CalismaPlani {
         //ders adı metin girişi olarak alınmak zorunda. bu yüzden zorunluMetinDogrula metodu kullanılıyor.
         this.konu = zorunluMetinDogrula(konu, "Konu");
         
-        this.hedefSureDakika = pozitifSayiDogrula(hedefSureDakika, "Hedef süre");
+        this.hedefSureDakika = sureDogrula(hedefSureDakika);
         this.planTarihi = tarihDogrula(planTarihi);
-        this.aciklama = aciklama;
+        this.aciklama = aciklamaDogrula(aciklama);
     }
         //Girişlerin doğru yapılmasını sağlayan şart koşullarını işeren metotlar
         
@@ -52,7 +52,26 @@ public class CalismaPlani {
                         alanAdi + " boş bırakılamaz.");
             }
 
+            if (deger.contains(";") || deger.contains("\n") || deger.contains("\r")) {
+                throw new IllegalArgumentException(alanAdi + " içinde ';' veya satır sonu kullanılamaz.");
+            }
             return deger.trim();
+        }
+
+        private static String aciklamaDogrula(String aciklama) {
+            if (aciklama == null) return "";
+            if (aciklama.contains(";") || aciklama.contains("\n") || aciklama.contains("\r")) {
+                throw new IllegalArgumentException("Açıklamada ';' veya satır sonu kullanılamaz.");
+            }
+            return aciklama.trim();
+        }
+
+        private static int sureDogrula(int dakika) {
+            pozitifSayiDogrula(dakika, "Hedef süre");
+            if (dakika > 480) {
+                throw new IllegalArgumentException("Hedef süre en fazla 480 dakika olabilir.");
+            }
+            return dakika;
         }
 
         private static LocalDate tarihDogrula(LocalDate tarih) {
@@ -83,7 +102,7 @@ public class CalismaPlani {
 
     public int getHedefSureDakika() { return hedefSureDakika; }
     public void setHedefSureDakika(int hedefSureDakika) {
-    	this.hedefSureDakika = pozitifSayiDogrula(hedefSureDakika, "Hedef süre");
+    	this.hedefSureDakika = sureDogrula(hedefSureDakika);
     }
 
     public LocalDate getPlanTarihi() { return planTarihi; }
@@ -92,7 +111,7 @@ public class CalismaPlani {
     }
 
     public String getAciklama() { return aciklama; }
-    public void setAciklama(String aciklama) { this.aciklama = aciklama; }
+    public void setAciklama(String aciklama) { this.aciklama = aciklamaDogrula(aciklama); }
     
  // nesneyi okunabilir biçimde yazdırmak için toString() metodunu Override etmeliyiz 
     @Override
@@ -103,7 +122,7 @@ public class CalismaPlani {
     private static final String BOS_DEGER = "__BOS__";
 
     public String dosyayaFormatla() {
-        String temizAciklama = (aciklama == null || aciklama.isEmpty()) ? BOS_DEGER : aciklama.replace(";", ",");
+        String temizAciklama = (aciklama == null || aciklama.isEmpty()) ? BOS_DEGER : aciklama;
         return planId + ";" + kullaniciId + ";" + dersAdi + ";" + konu + ";" +
                hedefSureDakika + ";" + planTarihi.toString() + ";" + temizAciklama;
     }
@@ -125,7 +144,3 @@ public class CalismaPlani {
     }
 
 }
-
-
-
-
