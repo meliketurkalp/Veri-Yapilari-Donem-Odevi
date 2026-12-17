@@ -7,6 +7,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
+import java.util.function.IntPredicate;
 import java.util.List;
 import java.util.Map;
 
@@ -41,6 +43,34 @@ public class GorevDurumDeposu {
         DURUMLAR.put(planId, "ERTELENDI");
         KOPYALAR.put(planId, kopyaPlanId);
         kaydet();
+    }
+
+    /** Yeni eklenen plan: aynı kimlikten kalmış eski durum ve ertelenme bağını temizler. */
+    public synchronized void yeniPlan(int planId) {
+        KOPYALAR.values().removeIf(v -> v == planId);
+        ayarla(planId, "BEKLIYOR");
+    }
+
+    /** Bu plan ertelenen bir görevin tekrarıysa kaynak planın kimliği; değilse null. */
+    public Integer kaynakId(int planId) {
+        for (Map.Entry<Integer, Integer> e : KOPYALAR.entrySet()) {
+            if (e.getValue() == planId) return e.getKey();
+        }
+        return null;
+    }
+
+    /** Kopyası silinmiş ertelemeleri onarır: kaynak görev yeniden bekliyor olur, bağ silinir. */
+    public synchronized void onar(IntPredicate planVarMi) {
+        boolean degisti = false;
+        for (Iterator<Map.Entry<Integer, Integer>> it = KOPYALAR.entrySet().iterator(); it.hasNext();) {
+            Map.Entry<Integer, Integer> e = it.next();
+            if (!planVarMi.test(e.getValue())) {
+                DURUMLAR.put(e.getKey(), "BEKLIYOR");
+                it.remove();
+                degisti = true;
+            }
+        }
+        if (degisti) kaydet();
     }
 
     /** Ertelenen görevin yarına açılan kopyasının kimliği; bilinmiyorsa null. */

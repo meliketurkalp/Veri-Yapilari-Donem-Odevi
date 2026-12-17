@@ -50,6 +50,9 @@ public class AnaEkran extends JFrame {
     private JTable tablo;
     private JTextField txtAra, txtDers, txtKonu, txtSure, txtTarih, txtAciklama;
     private JComboBox<String> cmbSirala;
+    // Durum filtresi ve özet
+    private JComboBox<String> cmbDurum;
+    private JLabel lblOzet;
 
     public AnaEkran(String kullaniciAdi, String rol) {
         this.kullaniciAdi = kullaniciAdi;
@@ -151,7 +154,23 @@ public class AnaEkran extends JFrame {
         cmbSirala.addActionListener(e -> tabloyuYenile());
         arama.add(cmbSirala);
 
-        p.add(arama, BorderLayout.NORTH);
+        JLabel lblDurum = new JLabel("Durum:");
+        lblDurum.setFont(GirisEkrani.KALIN);
+        arama.add(lblDurum);
+        cmbDurum = new JComboBox<>(new String[] { "Tümü", "Tamamlandı", "Ertelendi", "Yapılmadı", "Bekliyor" });
+        cmbDurum.setFont(GirisEkrani.NORMAL);
+        cmbDurum.setBackground(Color.WHITE);
+        cmbDurum.addActionListener(e -> tabloyuYenile());
+        arama.add(cmbDurum);
+
+        JPanel ust = new JPanel(new BorderLayout(0, 8));
+        ust.setOpaque(false);
+        ust.add(arama, BorderLayout.NORTH);
+        lblOzet = new JLabel(" ");
+        lblOzet.setFont(GirisEkrani.KALIN);
+        lblOzet.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 0));
+        ust.add(lblOzet, BorderLayout.SOUTH);
+        p.add(ust, BorderLayout.NORTH);
 
         // Tablo
         String[] kolonlar = { "ID", "Kullanıcı", "Ders", "Konu", "Hedef (dk)", "Tarih", "Açıklama" };
@@ -160,7 +179,11 @@ public class AnaEkran extends JFrame {
             public boolean isCellEditable(int satir, int kolon) { return false; }
         };
         tablo = new JTable(tabloModeli);
+        tabloModeli.addColumn("Durum");
         tablo.setRowHeight(28);
+        tablo.setDefaultRenderer(Object.class, new DurumBoyayici());
+        tablo.getColumnModel().getColumn(0).setMaxWidth(60);
+        tablo.getColumnModel().getColumn(7).setPreferredWidth(200);
         tablo.setFont(GirisEkrani.NORMAL);
         tablo.getTableHeader().setFont(GirisEkrani.KALIN);
         tablo.setSelectionBackground(GirisEkrani.MAVI);
@@ -297,12 +320,58 @@ public class AnaEkran extends JFrame {
         tabloModeli.setRowCount(0);
         // Plan sahibinin adı Merve'nin karma tablosundan (HashTable) bulunur
         KimlikIsimTablosu adlar = UygulamaServisleri.getir().kullaniciIsimTablosu();
+        GorevDurumDeposu durumlar = new GorevDurumDeposu();
+        durumlar.onar(id -> planlar.planAra(id) != null);
+        int tamam = 0, ertelenen = 0, yapilmayan = 0, bekleyen = 0;
         for (CalismaPlani p : gorunenPlanlar()) {
+            String durum = durumAdi(p, durumlar);
+            // Sayılar arama sonucuna göredir; durum filtresi sayıları değiştirmez
+            switch (durum) {
+                case "Tamamlandı": tamam++; break;
+                case "Ertelendi": ertelenen++; break;
+                case "Yapılmadı": yapilmayan++; break;
+                default: bekleyen++;
+            }
+            String secilen = (String) cmbDurum.getSelectedItem();
+            if (!"Tümü".equals(secilen) && !secilen.equals(durum)) continue;
             String sahip = adlar.isimBul(p.getKullaniciId());
             tabloModeli.addRow(new Object[] {
                 p.getPlanId(), sahip == null ? "?" : sahip, p.getDersAdi(), p.getKonu(),
                 p.getHedefSureDakika(), p.getPlanTarihi(), p.getAciklama()
             });
+            Integer kaynak = durumlar.kaynakId(p.getPlanId());
+            String yazi = kaynak == null ? durum : durum + " (tekrar, #" + kaynak + "'den)";
+            tabloModeli.setValueAt(yazi, tabloModeli.getRowCount() - 1, 7);
+        }
+        lblOzet.setText("Tamamlanan: " + tamam + "     Ertelenen: " + ertelenen
+                + "     Yapılmayan: " + yapilmayan + "     Bekleyen: " + bekleyen);
+    }
+
+    /** Planın ekranda gösterilecek durumu. Günü geçmiş ve bekleyen görev "Yapılmadı" sayılır. */
+    private static String durumAdi(CalismaPlani p, GorevDurumDeposu durumlar) {
+        String d = durumlar.al(p.getPlanId());
+        if (d.equals("TAMAMLANDI")) return "Tamamlandı";
+        if (d.equals("ERTELENDI")) return "Ertelendi";
+        return p.getPlanTarihi().isBefore(LocalDate.now()) ? "Yapılmadı" : "Bekliyor";
+    }
+
+    /** Tabloda satırı durumuna göre renklendirir. */
+    private static class DurumBoyayici extends javax.swing.table.DefaultTableCellRenderer {
+        @Override
+        public java.awt.Component getTableCellRendererComponent(JTable t, Object deger, boolean secili,
+                boolean odak, int satir, int kolon) {
+            super.getTableCellRendererComponent(t, deger, secili, odak, satir, kolon);
+            if (!secili) {
+                String d = String.valueOf(t.getModel().getValueAt(t.convertRowIndexToModel(satir), 7)).split(" ")[0];
+                switch (d) {
+                    case "Tamamlandı": setBackground(new Color(215, 242, 222)); break;
+                    case "Ertelendi": setBackground(new Color(255, 235, 205)); break;
+                    case "Yapılmadı": setBackground(new Color(250, 218, 218)); break;
+                    default: setBackground(Color.WHITE);
+                }
+                setForeground(Color.BLACK);
+            }
+            return this;
         }
     }
 
@@ -321,7 +390,7 @@ public class AnaEkran extends JFrame {
                 return;
             }
             planlar.dosyayaKaydet();
-            new GorevDurumDeposu().ayarla(plan.getPlanId(), "BEKLIYOR"); // eski kimlikten kalan durumu temizle
+            new GorevDurumDeposu().yeniPlan(plan.getPlanId()); // eski kimlikten kalan durumu temizle
             formuTemizle();
             tabloyuYenile();
         } catch (DateTimeParseException ex) {
@@ -346,6 +415,9 @@ public class AnaEkran extends JFrame {
             CalismaPlani mevcut = planlar.planAra(id);
             if (mevcut != null && mevcut.getPlanTarihi().isBefore(LocalDate.now())) {
                 throw new IllegalArgumentException("Geçmiş tarihli bir plan değiştirilemez.");
+            }
+            if ("ERTELENDI".equals(new GorevDurumDeposu().al(id))) {
+                throw new IllegalArgumentException("Ertelenmiş görev güncellenemez. Yarına açılan tekrarını güncelleyin.");
             }
             alanlariKontrolEt(ders, konu, sure, aciklama, tarih, id);
 
@@ -401,7 +473,7 @@ public class AnaEkran extends JFrame {
         List<CalismaPlani> gorunen = new ArrayList<>();
         GorevDurumDeposu durumlar = new GorevDurumDeposu();
         for (CalismaPlani p : planlar.listele()) {
-            // Yarına aktarılan görevin eski kaydı takvimde tekrar görünmez (sade görünüm)
+            // Ertelenen görevin eski kaydı takvimde tekrar görünmez (sade görünüm)
             if (durumlar.al(p.getPlanId()).equals("ERTELENDI")) continue;
             if (yonetici || p.getKullaniciId() == kullaniciId) gorunen.add(p);
         }
