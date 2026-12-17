@@ -2,19 +2,79 @@
 
 **Ders:** Veri Yapıları (2026 Güz Dönemi)  
 **Proje Kodu:** VY-005  
-**Geliştirme Ortamı:** Java (Eclipse / VS Code), Java Swing
+**Geliştirme Ortamı:** Java (Eclipse), Java Swing. JDK 17 veya üzeri gerekir (JDK 21 ile derlenip denenmiştir). Harici kütüphane kullanılmaz.  
+**Başlangıç sınıfı:** `tr.edu.inonubm.studyapp.METADS_Plan`
 
 ## Proje Özeti
-METADS; kullanıcıların ders ve konu bazlı çalışma planları oluşturmasını, gerçekleşen çalışma sürelerini kaydetmesini, günlük/haftalık ilerlemelerini takip etmesini ve hedeflerini arayarak sıralamasını sağlayan bir masaüstü uygulamasıdır. Veriler veritabanı kullanılmadan, proje içinde özel uzantılı metin dosyalarında tutulacak; açılışta bellekteki veri yapılarına yüklenip değişiklik sonrası dosyaya toplu olarak yazılacaktır.
+METADS; kullanıcıların ders ve konu bazlı çalışma planları oluşturmasını, gerçekleşen çalışma sürelerini kaydetmesini, günlük/haftalık ilerlemelerini takip etmesini ve hedeflerini arayarak sıralamasını sağlayan bir masaüstü uygulamasıdır. Veriler veritabanı kullanılmadan, proje içindeki `data/` klasöründe metin dosyalarında tutulur. Açılışta dosyalardaki veriler bellekteki veri yapılarına yüklenir; ekleme, silme, güncelleme, arama ve sıralama işlemleri veri yapıları üzerinde yapılır; kaydederken veriler dosyaya toplu olarak baştan yazılır. Uygulama yalnızca Swing arayüzüyle çalışır, konsol uygulaması değildir.
+
+## Kurulum ve Çalıştırma
+1. **Gereksinimler:** JDK 17 veya üzeri ve Eclipse (veya Java projesi açabilen başka bir IDE). Harici kütüphane gerekmez.
+2. **Projeyi açma:** Eclipse'te `File → Import → Existing Projects into Workspace` ile proje klasörünü seçin (veya depoyu `Git` ile klonlayıp içe aktarın). Kaynak klasörü `src`'tir.
+3. **Karakter kodlaması:** Projeye sağ tık → `Properties → Resource → Text file encoding` bölümünde **UTF-8** seçili olmalıdır (Türkçe karakterler için).
+4. **Çalıştırma:** `tr.edu.inonubm.studyapp.METADS_Plan` sınıfına sağ tık → `Run As → Java Application`. Giriş ekranı açılır. Çalışma klasörü proje kökü olmalıdır, çünkü veri dosyalarına `data/` göreli yoluyla erişilir (Eclipse varsayılan olarak bunu kullanır).
+5. **İlk kullanım:** `data/` klasörü yoksa uygulama kendisi oluşturur; ilk açılışta veri dosyaları boştur. Giriş ekranından kayıt ekranına geçip rol olarak **Öğrenci** veya **Yönetici** seçerek hesap oluşturun, ardından giriş yapıp plan ekleyin. Hazır örnek veri dosyası bulunmamaktadır, veriler arayüzden girilir.
+6. **Not:** Veri dosyaları uygulama çalışırken güncellendiği için aynı anda iki uygulama penceresi açılmamalıdır (son kaydeden dosyayı baştan yazar).
 
 ## Mimari ve Paket Yapısı
 * **Ana paket:** `tr.edu.inonubm.studyapp` (`METADS_Plan` başlangıç sınıfı)
-* **Modeller (`model`):** `Kullanici`, `CalismaPlani`, `CalismaKaydi`, `GunlukOnay`, `SilmeIslemi`
-* **Veri Yapıları (`structure`):** `Dugum<T>`, `CiftYonluBagliListe<T>`, `KarmaTablo`, `AgacDugumu`, `IkiliAramaAgaci`, `GorevKuyrugu`, `GeriAlYigini`
-* **Servisler (`service`):** `PlanServisi`, `KullaniciServisi`, `KayitServisi`, `GunlukTakipServisi`, `HesaplamaMotoru`, `AramaSiralamaMotoru`, `CalismaPlanlamaMotoru`, `CalismaSirasiServisi`, `DosyaYonetimi`
-* **Arayüz (`gui`):** Giriş, kayıt, ana ekran, takvim, gün detayı ve yönetici ekranları
+* **Modeller (`model`):** `Kullanici`, `CalismaPlani`, `CalismaKaydi`, `GunlukOnay`, `SilmeIslemi` ve dosya satırı dönüşümü için `KullaniciDosyaIslemleri`, `CalismaKaydiDosyaIslemleri`, `GunlukOnayDosyaIslemleri`
+* **Veri Yapıları (`structure`):** `Dugum<T>`, `CiftYonluBagliListe<T>`, `AgacDugumu`, `IkiliAramaAgaci` (AVL), `GorevKuyrugu`, `GeriAlYigini`, `HashTable`, `Node`, `KimlikIsimTablosu`
+* **Servisler (`service`):** `PlanServisi`, `KullaniciServisi`, `KayitServisi`, `GunlukTakipServisi`, `HesaplamaMotoru`, `AramaSiralamaMotoru`, `CalismaPlanlamaMotoru`, `CalismaSirasiServisi`, `UygulamaServisleri` (ortak liste ve servislerin kurulduğu, dosyaların yüklendiği merkez)
+* **Arayüz (`gui`):** `GirisEkrani`, `KayitEkrani`, `SifreSifirlaEkrani`, `GirisDogrulama`, `AnaEkran`, `TakvimEkrani`, `OgrenciPaneli`, `YoneticiPaneli`, `GorevDurumDeposu`, `MesajDeposu`
+* **Deneme (`deneme`):** `KarmaTabloDenemesi` (karma tablo deneme sınıfı)
 
-**Genel Akış:** Arayüz ekranları (`Berfin`) işlemleri doğrudan veri yapılarına değil, servis katmanına iletir. `PlanServisi` (`Melike`), `Kayit/Hesaplama` (`Diyar`), `Arama/Sıralama` (`Berfin`) ve `DosyaYonetimi` (`Merve`) ortak `CiftYonluBagliListe` üzerinde çalışır; hızlı erişim `KarmaTablo` (`Merve`), sıralı/kuyruk işlemleri ise ağaç ve kuyruk yapıları (`Ahmet`) ile desteklenir.
+**Genel Akış:** `METADS_Plan` önce `UygulamaServisleri.getir()` ile ortak listeleri (kullanıcı, plan, çalışma kaydı, günlük onay) ve servisleri kurar, `data/` dosyalarını yükler; ardından `GirisEkrani` ile arayüzü başlatır. Arayüz ekranları işlemleri büyük ölçüde servis katmanı üzerinden yürütür; ekranlar aynı ortak listeleri ve servisleri `UygulamaServisleri.getir()` ile paylaşır, kopya veri üretmez.
+
+```text
+METADS_Plan
+ ├─ UygulamaServisleri.getir()  → ortak listeler + servisler kurulur, data/ dosyaları yüklenir
+ └─ GirisEkrani                 → giriş / kayıt (KullaniciServisi)
+      └─ AnaEkran               → plan listesi (PlanServisi), arama/sıralama (AramaSiralamaMotoru),
+                                  sıradaki görev (CalismaSirasiServisi, GorevKuyrugu)
+           ├─ OgrenciPaneli     → günlük görevler, ilerleme (HesaplamaMotoru),
+                                  çalışma kaydı (KayitServisi), günlük onay (GunlukTakipServisi), geri al (GeriAlYigini)
+           ├─ TakvimEkrani      → aylık takvim, gün detayı
+           └─ YoneticiPaneli    → öğrenci listesi ve haftalık özetler
+```
+
+## Kullanılan Veri Yapıları ve Tercih Gerekçeleri
+
+| Veri yapısı | Projedeki kullanım yeri | Neden tercih edildi |
+| :--- | :--- | :--- |
+| **Çift yönlü bağlı liste** (`Dugum<T>`, `CiftYonluBagliListe<T>`) | Dört ortak ana liste: planlar, kullanıcılar, çalışma kayıtları, günlük onaylar | Kayıt sayısı değişkendir; dizideki gibi sabit boyut ve ortadan silmede kaydırma gerekmez. Sona ekleme O(1)'dir, düğümde önceki/sonraki bağı olduğu için silme ve geriye dolaşma kolaydır. |
+| **AVL ağacı** (`AgacDugumu`, `IkiliAramaAgaci`) | Plan kimliğine göre hızlı arama; ortak plan listesinin içinde, listedeki aynı plan nesnelerine referans verir | Listede kimlikle arama O(n)'dir, dengeli ağaçta O(log n). Kimlikler sıralı gelse bile ağaç dönüşlerle dengede kalır. |
+| **Karma tablo** (`HashTable`, `Node`, `KimlikIsimTablosu`) | Kullanıcı kimliğinden kullanıcı adını bulma (ekranlarda plan sahibinin adı) | Anahtara göre ortalama O(1) erişim. Çakışmalar ayrık zincirleme (separate chaining) ile çözülür. |
+| **Kuyruk (FIFO)** (`GorevKuyrugu`) | "Sıradaki Görev" / çalışma sırası | Seçilen planlar eklenme sırasıyla işlenir. |
+| **Yığın (LIFO)** (`GeriAlYigini`) | Silinen planı ve bağlı çalışma kayıtlarını geri alma (`SilmeIslemi`) | Son silinen işlem ilk geri alınır. |
+| **Arama ve sıralama algoritmaları** (`AramaSiralamaMotoru`, `YoneticiPaneli`) | Plan arama/sıralama, yönetici haftalık sıralaması | Hazır sıralama yerine kendi yazdığımız doğrusal arama, kararlı insertion sort ve birleştirme sıralaması kullanılır. |
+
+Her üyenin kendi yapılarına ilişkin ayrıntılı açıklama aşağıdaki bireysel katkı bölümlerindedir.
+
+## Veri Saklama ve Açılış/Kaydetme Akışı
+1. **Açılışta** `data/` klasöründeki dosyalar bir kez okunur, satırlar doğrulanır ve ilgili veri yapılarına yüklenir. Açılışta dosyaların üzerine yazılmaz ve hazır örnek veri eklenmez.
+2. **Değişiklik** (ekleme, güncelleme, silme, sıralama, arama) veri yapıları üzerinde yapılır: doğrulama → ilgili veri yapılarını güncelleme → kaydetme → ekranı yenileme.
+3. **Kaydetmede** veri yapısındaki veriler dosyaya toplu olarak baştan yazılır; dosya üzerinde satır satır değişiklik yapılmaz.
+
+| Dosya (`data/`) | İçerik |
+| :--- | :--- |
+| `calisma_planlari.txt` | Çalışma planları (`CiftYonluBagliListe`) |
+| `kullanicilar.txt` | Kullanıcı kayıtları |
+| `calisma_kayitlari.txt` | Gerçekleşen çalışma kayıtları |
+| `gunluk_onaylar.txt` | Günlük onay durumları |
+| `hash_kayitlari.txt` | Kullanıcı kimliği ve kullanıcı adı (karma tablo) |
+| `gorev_durumlari.txt` | Görev durumu (bekliyor, tamamlandı, ertelendi) ve erteleme bağı |
+| `mesajlar.txt` | Yöneticinin gönderdiği tebrik mesajları |
+
+Satırlar noktalı virgül (`;`) ile ayrılmış alanlardan oluşur. Kullanıcı, plan, kayıt ve onay dosyalarında bozuk veya eksik satır atlanır.
+
+## Temel Tasarım Kararları
+* Tüm kimlikler `int`'tir ve oluşturulduktan sonra değiştirilmez.
+* Tarihler bellekte `LocalDate`, dosyada standart (ISO) tarih metni olarak tutulur.
+* Tamamlanma durumu ve ilerleme, çalışma kayıtlarının toplamından hesaplanır (`HesaplamaMotoru`).
+* Gecikmiş hedef, plan tarihi geçmiş ve hedef tamamlanmamışsa gösterilir; planın tarihi değiştirilmez.
+* Çalışma kaydı değiştiğinde ilgili günün onayı kaldırılır.
+* Yarına erteleme, kullanıcının isteğiyle yeni bir plan (kopya) oluşturur ve kaynak görevle bağlantısı `GorevDurumDeposu`'nda tutulur.
 
 ## Güncel Görev Dağılımı ve Sorumluluklar
 
@@ -23,17 +83,20 @@ METADS; kullanıcıların ders ve konu bazlı çalışma planları oluşturması
 | **Melike** | `METADS_Plan`, `CalismaPlani`, `Dugum<T>`, `CiftYonluBagliListe<T>`, `PlanServisi` | Plan işlemlerini yürütür; ortak bağlı liste ve indeks tutarlılığını sağlar. |
 | **Diyar** | `Kullanici`, `CalismaKaydi`, `GunlukOnay`, `SilmeIslemi`, `KullaniciServisi`, `KayitServisi`, `GunlukTakipServisi`, `HesaplamaMotoru`, `GeriAlYigini` | Kayıt ilişkilerini, süre/ilerleme hesaplamalarını, günlük onay kurallarını ve geri alma yapısını geliştirir. |
 | **Ahmet** | `AgacDugumu`, `IkiliAramaAgaci`, `GorevKuyrugu`, `CalismaSirasiServisi` | Ağaç ve kuyruk veri yapılarının iç işlemlerini ve çalışma sırası akışını geliştirir. |
-| **Berfin** | `gui` ekranları, `AramaSiralamaMotoru`, `CalismaPlanlamaMotoru` | Swing ekranlarını servislere bağlar; filtreleme, sıralama ve çalışma sırası önerisini geliştirir. |
-| **Merve** | `KarmaTablo` (gerekirse `HashKaydi`), `DosyaYonetimi` | Anahtar/kimlik ile hızlı erişimi, çakışma çözümünü ve metin dosyası kalıcılığını geliştirir. |
+| **Berfin** | `gui` ekranları, `UygulamaServisleri`, `AramaSiralamaMotoru`, `CalismaPlanlamaMotoru` | Swing ekranlarını servislere bağlar; filtreleme, sıralama ve çalışma sırası önerisini geliştirir. |
+| **Merve** | `HashTable`, `Node`, `KimlikIsimTablosu`, `model` paketindeki `*DosyaIslemleri` sınıfları | Anahtar/kimlik ile hızlı erişimi, çakışma çözümünü ve metin dosyası kalıcılığını geliştirir. |
 
 ## Mevcut Geliştirme Durumu ve Bireysel Katkılar
 
-### Melike — Plan Modeli ve Çift Yönlü Bağlı Liste
-* `CalismaPlani.java`: Plan ve kullanıcı kimlikleri (`final int`), ders, konu, hedef süre, `LocalDate` tarih ve açıklama alanları ile doğrulama kontrolleri (`pozitifSayiDogrula`, `zorunluMetinDogrula`, `tarihDogrula`) yazıldı.
-* `Dugum.java`: Her model tipiyle çalışabilen jenerik `Dugum<T>` yapısı (`veri`, `onceki`, `sonraki`) oluşturuldu.
-* `CiftYonluBagliListe.java`: `bas`, `son` ve `boyut` takibi ile `O(1)` sona ekleme (`ekle`) ve `O(n)` ileri dolaşma (`dolas`) metotları geliştirildi.
-* `METADS_Plan.java`: Boş liste dolaşma, örnek plan ekleme/listeleme, bağımsız düğüm kontrolü ve geçersiz süre (`IllegalArgumentException`) denemeleri konsol üzerinden test edildi.
-* *Sıradaki adım:* `sil` metodunu tamamlamak, geri bağlantıları test etmek ve `PlanServisi` üzerinden diğer yapılarla entegre etmek.
+### Melike — Plan Modeli, Çift Yönlü Bağlı Liste, Plan Servisi ve Uygulama Başlangıcı
+
+* `CalismaPlani`: `planId`, `kullaniciId`, `dersAdi`, `konu`, `hedefSureDakika`, `planTarihi` (`LocalDate`), `aciklama` alanlarını tutar. Kimlikler `final int`'tir, oluşturulduktan sonra değişmez. Kurucu ve `set` metotları değerleri doğrular (boş metin, `;`/satır sonu, süre 1–480 dk, tarih). `dosyayaFormatla()` planı tek satıra, `dosyadanOlustur()` satırı plana çevirir (bozuk satırda hata fırlatır, çağıran atlar).
+* `Dugum<T>`: Jenerik düğüm. `veri`, `onceki`, `sonraki` referanslarını tutar; her model tipiyle çalışır.
+* `CiftYonluBagliListe<T>`: Planların tutulduğu ortak ana liste. `bas`, `son`, `boyut` takibi; sona ekleme O(1); düğüm silme (tek, baştaki, sondaki, ortadaki düğüm durumları); ileri ve geri dolaşma; kimliğe göre güncelleme ve silme. Plan nesneleri ayrıca `IkiliAramaAgaci` (AVL, Ahmet) indeksine konur; liste ve ağaç aynı nesneyi gösterir, kopya yoktur, `planAra(id)` O(log n)'dir. Dosya yolu kurucudan verilir; yol verilmeyen listeler (örneğin `kullaniciPlanlariniGetir` sonucu) dosyaya yazmaz. Dosyaya kaydetme/yükleme metotlarını Merve, `planAra` ile AVL indeksinin listeye bağlanmasını Ahmet ekledi (kendi bölümlerine bakınız). Bu metotlarda dosya yolunun kurucudan alınması, UTF-8 ile okuma/yazma, bozuk satırın atlanması ve tekrarlanan plan kimliğinin yüklenmemesi düzeltmelerini ben yaptım.
+* `PlanServisi`: Ekranların plan işlemleri için kullandığı servis. `planEkle` aynı kimlikli planı reddeder, listeye ve AVL'ye ekleyip dosyaya kaydeder. `planGuncelle` önce tüm alanları doğrular, hata varsa plana hiç dokunmaz; sonra günceller ve kaydeder (plan kimliği değişmediği için AVL indeksi tutarlı kalır). `planSil` listeden ve AVL'den siler, kaydeder. `kullaniciPlanlariniGetir` aynı plan nesnelerini (kopyalamadan) ayrı bir listede verir.
+* `METADS_Plan`: Başlangıç sınıfıdır. `UygulamaServisleri.getir()` ile ortak listeleri ve servisleri kurup `data/` dosyalarını yükler, ardından `GirisEkrani`'nı açar. Konsolda kalmaz. Açılışta dosyaların üzerine yazılmaz.
+* Kurallara uyum: Değişiklik akışı doğrulama → liste ve indeks güncelleme → kaydetme → ekran yenileme sırasıyla işler. Veriler dosyaya toplu olarak baştan yazılır. Tarihler bellekte `LocalDate`, dosyada ISO metindir. Plan dosyasındaki bozuk satırda uygulama çökmez.
+* Bilinen sınırlar: `planSil(id)` listeyi gezdiği için O(n)'dir. Yeni plan kimliği arayüzde en büyük kimlik + 1 ile üretilir; silinen en büyük kimlik yeniden verilebilir.
 
 ### Diyar — Kullanıcı, Kayıt, Onay Modelleri ve İlerleme Hesabı
 * `Kullanici.java`, `CalismaKaydi.java`, `GunlukOnay.java`: Temel alanlar `int` kimlik ve `LocalDate` standartlarıyla oluşturuldu.
@@ -109,4 +172,11 @@ data/
 ├── calisma_planlari.txt    # Çift yönlü bağlı listede tutulan çalışma planları
 ├── calisma_kayitlari.txt   # Tamamlanan çalışma süresi ve oturum kayıtları
 └── gunluk_onaylar.txt      # Günlük onay durumları ve zaman bilgileri
-
+```
+## Bilinen Sınırlar
+* Yeni plan kimliği arayüzde en büyük kimlik + 1 ile üretildiği için silinen en büyük kimlik yeniden verilebilir.
+* `data/calisma_kayitlari.txt` veya `data/gunluk_onaylar.txt` içinde bozuk bir satır varsa uygulama açılışta hata verir; plan, kullanıcı ve karma tablo dosyalarındaki bozuk satırlar atlanır.
+* Çalışma kaydı düzeltilince kaldırılan günlük onay, bir sonraki kayıt işlemine kadar dosyaya yazılmayabilir.
+* Çalışma kaydı süresine üst sınır konmadığı için çok büyük değerlerde toplam süre taşabilir.
+* Veri dosyaları `.txt` uzantılıdır.
+* `planSil(id)` bağlı listede düğümü bulmak için listeyi gezdiğinden O(n)'dir.
