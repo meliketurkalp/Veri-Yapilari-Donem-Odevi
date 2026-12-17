@@ -125,6 +125,7 @@ public final class UygulamaServisleri {
     public KimlikIsimTablosu kullaniciIsimTablosu() {
         KimlikIsimTablosu tablo = new KimlikIsimTablosu();
         for (Kullanici k : kullanicilar.listele()) tablo.ekle(k.getKullaniciId(), k.getKullaniciAdi());
+        tablo.dosyayakaydet(); // eklenen satır dosyaya kayıt işlemi için eklendi
         return tablo;
     }
 
