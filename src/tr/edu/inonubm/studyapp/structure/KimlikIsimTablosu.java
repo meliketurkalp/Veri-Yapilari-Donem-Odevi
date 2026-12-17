@@ -18,4 +18,8 @@ public class KimlikIsimTablosu {
         Node dugum = tablo.ara(kimlik);
         return dugum == null ? null : dugum.isim;
     }
+    // dosyaya kaydetme işlemi yapılsın diye eklendi **Merve**
+    public void dosyayaKaydet() {
+    tablo.dosyayaKaydet();
+}
 }
