@@ -1,9 +1,9 @@
 package tr.edu.inonubm.studyapp.structure;
 
 public class Node {
-    int key;
-    String isim;
-    Node next;
+   public int key;
+   public String isim;
+   public Node next;
 
     public Node(){
         this.next=null;
