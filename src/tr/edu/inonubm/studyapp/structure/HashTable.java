@@ -15,7 +15,7 @@ public class HashTable {
     int indexUret(int key){ //eleman eklerken dizinin indis numarasına göre ekliyoruz bu yüzden dizi boyutuna göre mod aldık
         return Math.abs(key) % size;
     }
-    void ekle(int key ,String isim){
+   public void ekle(int key ,String isim){
         bellegeEkle(key,isim);
         dosyayaKaydet();
         System.out.println(isim +" eklendi (indis: "+indexUret(key)+")");
@@ -31,7 +31,7 @@ public class HashTable {
         temp.next=eleman;
 
     }
-    Node ara(int key){ //bir kayıt kayıt bulduğumuzda içindeki tüm bilgilere ulaşmak için node kullandık
+   public Node ara(int key){ //bir kayıt kayıt bulduğumuzda içindeki tüm bilgilere ulaşmak için node kullandık
         int index = indexUret(key);
         Node temp=dizi[index].next;
         while (temp !=null){
@@ -42,7 +42,7 @@ public class HashTable {
         }
         return null ;
     }
-    void guncelle(int key,String yeniIsim){
+   public void guncelle(int key,String yeniIsim){
         Node bulunan = ara(key);
         if(bulunan !=null){
             bulunan.isim=yeniIsim;
@@ -53,7 +53,7 @@ public class HashTable {
         }
     }
 
-    void sil(int key){
+   public void sil(int key){
         //düğümün hangi dizide bulunduğunu bulmalıyız
         int indis=indexUret(key);
         Node temp=dizi[indis].next;//dizinin içindeki null sayısı
@@ -82,7 +82,7 @@ public class HashTable {
             System.out.println("null");
         }
     }
-    void dosyayaKaydet(){
+    public void dosyayaKaydet(){
         File dosya= new File(DOSYA_YOLU);//belirtilen dosya yolunu temsil eden file dosyası oluşturur
         if(dosya.getParentFile()!=null){// dosyanın içince bulunacağı bir üst klasör tanımlı mı diye bakar
             dosya.getParentFile().mkdirs();//eğer tanımlı değilse hata almamak için kendisi oluşturur
