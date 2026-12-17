@@ -230,7 +230,7 @@ public class OgrenciPaneli extends JDialog {
         butonlar.setOpaque(false);
         btnEkle = buton("GÖREV EKLE", GirisEkrani.MAVI);
         btnEkle.addActionListener(e -> gorevEkle());
-        btnErtele = buton("YARINA AKTAR", TURUNCU);
+        btnErtele = buton("YARINA ERTELE", TURUNCU);
         btnErtele.addActionListener(e -> yarinaAktar());
         btnSil = buton("SİL", KIRMIZI);
         btnSil.addActionListener(e -> gorevSil());
@@ -240,7 +240,7 @@ public class OgrenciPaneli extends JDialog {
         JButton btnGeriAl = buton("SİLMEYİ GERİ AL", GirisEkrani.LACIVERT);
         btnGeriAl.addActionListener(e -> silmeyiGeriAl());
         butonlar.add(btnGeriAl);
-        btnAktarimGeriAl = buton("AKTARIMI GERİ AL", new Color(120, 80, 200));
+        btnAktarimGeriAl = buton("ERTELEMEYİ GERİ AL", new Color(120, 80, 200));
         btnAktarimGeriAl.addActionListener(e -> aktarimiGeriAl());
         butonlar.add(btnAktarimGeriAl);
         btnOnayla = buton("GÜNÜ ONAYLA", new Color(40, 160, 100));
@@ -366,7 +366,7 @@ public class OgrenciPaneli extends JDialog {
         }
         if (toplam == 0 && ertelenen == 0) return "BOS";
         if (toplam == 0) return "ERTELENDI";
-        if (biten == toplam) return "TAMAM";
+        if (biten == toplam && ertelenen == 0) return "TAMAM";
         return tarih.isBefore(LocalDate.now()) ? "EKSIK" : "BEKLIYOR";
     }
 
@@ -385,6 +385,7 @@ public class OgrenciPaneli extends JDialog {
     }
 
     private void yenile() {
+        durumlar.onar(id -> planlar.planAra(id) != null);
         lblTarih.setText(secili + (gecmisMi() ? "  (geçmiş - değiştirilemez)" : ""));
         model.setRowCount(0);
         satirDurum.clear();
@@ -392,9 +393,11 @@ public class OgrenciPaneli extends JDialog {
         for (CalismaPlani p : gununPlanlari()) {
             String d = durumlar.al(p.getPlanId());
             satirDurum.add(d);
-            model.addRow(new Object[] { "", p.getPlanId(), p.getDersAdi(), p.getKonu(),
+            Integer kaynak = durumlar.kaynakId(p.getPlanId());
+            String ders = kaynak == null ? p.getDersAdi() : p.getDersAdi() + " (tekrar, #" + kaynak + "'den)";
+            model.addRow(new Object[] { "", p.getPlanId(), ders, p.getKonu(),
                     p.getHedefSureDakika(), p.getAciklama() });
-            if (!d.equals("ERTELENDI")) toplam += p.getHedefSureDakika();
+            toplam += p.getHedefSureDakika(); // ertelenen görev de toplama dahil: yüzdeyi düşürür
         }
         // Tamamlanan süreyi Diyar'ın HesaplamaMotoru çalışma kayıtlarından hesaplar
         biten = Math.min(toplam, servisler.hesaplama().gunlukToplamDakika(kullaniciId, secili));
@@ -453,7 +456,7 @@ public class OgrenciPaneli extends JDialog {
             CalismaPlani plan = new CalismaPlani(yeniPlanId(), kullaniciId, ders, konu, sure, secili, aciklama);
             planlar.ekle(plan);
             planlar.dosyayaKaydet();
-            durumlar.ayarla(plan.getPlanId(), "BEKLIYOR"); // eski kimlikten kalan durumu temizle
+            durumlar.yeniPlan(plan.getPlanId()); // eski kimlikten kalan durumu temizle
             txtDers.setText("");
             txtKonu.setText("");
             txtSure.setText("");
@@ -468,7 +471,7 @@ public class OgrenciPaneli extends JDialog {
         Integer id = seciliPlanId();
         if (id == null) { uyar("Önce tablodan bir görev seçin."); return; }
         String d = durumlar.al(id);
-        if (d.equals("TAMAMLANDI")) { uyar("Tamamlanan görev yarına aktarılamaz."); return; }
+        if (d.equals("TAMAMLANDI")) { uyar("Tamamlanan görev ertelenemez."); return; }
         if (d.equals("ERTELENDI")) { uyar("Bu görev zaten ertelenmiş."); return; }
 
         CalismaPlani eski = planlar.planAra(id);
@@ -477,14 +480,14 @@ public class OgrenciPaneli extends JDialog {
             GirisDogrulama.sure(eski.getHedefSureDakika(), GirisDogrulama.gunlukToplam(
                     planlar.listele(), kullaniciId, secili.plusDays(1), -1, durumlar));
         } catch (IllegalArgumentException ex) {
-            uyar("Yarına aktarılamadı. " + ex.getMessage());
+            uyar("Ertelenemedi. " + ex.getMessage());
             return;
         }
         CalismaPlani yeni = new CalismaPlani(yeniPlanId(), kullaniciId, eski.getDersAdi(), eski.getKonu(),
                 eski.getHedefSureDakika(), secili.plusDays(1), eski.getAciklama());
         planlar.ekle(yeni);
         planlar.dosyayaKaydet();
-        durumlar.ayarla(yeni.getPlanId(), "BEKLIYOR");
+        durumlar.yeniPlan(yeni.getPlanId()); // bu kimliğe ait eski bağ kalmasın
         durumlar.ertele(id, yeni.getPlanId()); // geri alabilmek için yarına açılan planın kimliği saklanır
         yenile();
     }
@@ -492,8 +495,8 @@ public class OgrenciPaneli extends JDialog {
     /** Yarına aktarılan görevi geri alır: yarına açılan kopya silinir, görev yeniden bekliyor olur. */
     private void aktarimiGeriAl() {
         Integer id = seciliPlanId();
-        if (id == null) { uyar("Önce tablodan yarına aktarılmış (➜) bir görev seçin."); return; }
-        if (!durumlar.al(id).equals("ERTELENDI")) { uyar("Seçili görev yarına aktarılmamış."); return; }
+        if (id == null) { uyar("Önce tablodan ertelenmiş (➜) bir görev seçin."); return; }
+        if (!durumlar.al(id).equals("ERTELENDI")) { uyar("Seçili görev ertelenmemiş."); return; }
         CalismaPlani eski = planlar.planAra(id);
         if (eski == null) return;
 
@@ -501,9 +504,9 @@ public class OgrenciPaneli extends JDialog {
         if (kopyaId == null) kopyaId = kopyaBul(eski);   // eski kayıtlarda bağ yoksa aynı bilgili planı ara
         if (kopyaId != null && planlar.planAra(kopyaId) != null) {
             String kd = durumlar.al(kopyaId);
-            if (kd.equals("TAMAMLANDI")) { uyar("Yarına aktarılan görev tamamlanmış, geri alınamaz."); return; }
+            if (kd.equals("TAMAMLANDI")) { uyar("Ertelenen görevin tekrarı tamamlanmış, geri alınamaz."); return; }
             if (kd.equals("ERTELENDI")) { uyar("Bu görev tekrar ertelenmiş. Önce sonraki günden geri al."); return; }
-            if (!servisler.planServisi().planSil(kopyaId)) { uyar("Yarına aktarılan plan silinemedi."); return; }
+            if (!servisler.planServisi().planSil(kopyaId)) { uyar("Ertelenen görevin tekrarı silinemedi."); return; }
             durumlar.ayarla(kopyaId, "BEKLIYOR");
         }
         durumlar.ayarla(id, "BEKLIYOR");

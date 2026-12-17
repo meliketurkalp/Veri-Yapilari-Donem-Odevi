@@ -40,6 +40,7 @@ public class YoneticiPaneli extends JDialog {
         String adSoyad = "-";
         String okulSinif = "-";
         int toplam, biten, yuzde;
+        int tamamlanan, ertelenen, yapilmayan; // ders sayıları
     }
 
     private final String yoneticiAdi;
@@ -58,7 +59,7 @@ public class YoneticiPaneli extends JDialog {
         this.yoneticiAdi = yoneticiAdi;
         this.planlar = planlar;
 
-        setSize(1000, 640);
+        setSize(1180, 640);
         setLocationRelativeTo(ebeveyn);
         getContentPane().setBackground(GirisEkrani.ARKAPLAN);
         getContentPane().setLayout(new BorderLayout());
@@ -116,7 +117,8 @@ public class YoneticiPaneli extends JDialog {
         p.setBorder(BorderFactory.createEmptyBorder(15, 20, 5, 20));
 
         model = new DefaultTableModel(new String[] { "Sıra", "Kullanıcı", "Ad Soyad", "Okul / Sınıf",
-                "Tamamlanan (dk)", "Toplam (dk)", "Başarı" }, 0) {
+                "Tamamlanan (dk)", "Toplam (dk)", "Başarı",
+                "Tamamlanan", "Ertelenen", "Yapılmayan" }, 0) {
             @Override
             public boolean isCellEditable(int satir, int kolon) { return false; }
         };
@@ -184,7 +186,12 @@ public class YoneticiPaneli extends JDialog {
             LocalDate t = p.getPlanTarihi();
             if (t.isBefore(haftaBasi) || t.isAfter(haftaSonu)) continue;
             String d = durumlar.al(p.getPlanId());
-            if (d.equals("ERTELENDI")) continue;
+            if (d.equals("ERTELENDI")) {
+                s.ertelenen++; // sayılır ama toplam süreye eklenmez (kopyası zaten ekleniyor)
+                continue;
+            }
+            if (d.equals("TAMAMLANDI")) s.tamamlanan++;
+            else if (t.isBefore(LocalDate.now())) s.yapilmayan++;
             s.toplam += p.getHedefSureDakika();
         }
         for (Sonuc s : ogrenciler) {
@@ -202,7 +209,8 @@ public class YoneticiPaneli extends JDialog {
         int sira = 1;
         for (Sonuc s : ogrenciler) {
             model.addRow(new Object[] { sira++, s.kullanici, s.adSoyad, s.okulSinif,
-                    s.biten, s.toplam, "%" + s.yuzde });
+                    s.biten, s.toplam, "%" + s.yuzde,
+                    s.tamamlanan, s.ertelenen, s.yapilmayan });
         }
     }
 
